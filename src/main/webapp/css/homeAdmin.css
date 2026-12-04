@@ -1,0 +1,19 @@
+
+.stat-card        {
+    border-left: 4px solid #0d1f3c;
+}
+.stat-card.gold   {
+    border-left-color: #c4880a;
+}
+.stat-card.green  {
+    border-left-color: #198754;
+}
+.stat-num         {
+    font-size: 2.2rem;
+    font-weight: 700;
+}
+.hero-admin       {
+    background: linear-gradient(135deg,#0d1f3c,#1a3a6b);
+    color:#fff;
+    padding:2.5rem 0;
+}

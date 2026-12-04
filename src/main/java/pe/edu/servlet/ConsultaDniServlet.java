@@ -1,0 +1,68 @@
+package pe.edu.servlet;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.sql.Connection;
+import java.util.Set;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import pe.edu.conexion.Conexion;
+import pe.edu.dao.ConfiguracionDAO;
+import pe.edu.service.ConsultaRucService;
+import pe.edu.service.ConsultaRucService.ResultadoRuc;
+
+/** Autocompleta el nombre del cliente al emitir una boleta (DNI del
+ *  cliente), usando la consulta RENIEC gratuita de decolecta.com — mismo
+ *  proveedor y token que la consulta de RUC (ver ConsultaRucServlet). */
+@WebServlet(name = "ConsultaDniServlet", urlPatterns = {"/consultaDni"})
+public class ConsultaDniServlet extends HttpServlet {
+
+    private static final Set<String> ROLES_PERMITIDOS = Set.of("ADMIN", "RECEPCIONISTA", "FARMACEUTICO");
+    private final ConsultaRucService servicio = new ConsultaRucService();
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        HttpSession session = request.getSession(false);
+        String rol = session != null ? (String) session.getAttribute("rol") : null;
+        response.setContentType("application/json;charset=UTF-8");
+
+        if (session == null || !ROLES_PERMITIDOS.contains(rol)) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            escribir(response, "{\"ok\":false,\"mensaje\":\"No autorizado.\"}");
+            return;
+        }
+
+        String dni = request.getParameter("dni");
+
+        try (Connection con = new Conexion().conecta()) {
+            String token = new ConfiguracionDAO(con).obtener("apiRucToken", "");
+            ResultadoRuc resultado = servicio.consultarDni(dni, token);
+
+            if (resultado.ok) {
+                escribir(response, "{\"ok\":true,\"razonSocial\":\"" + escapar(resultado.razonSocial) + "\"}");
+            } else {
+                escribir(response, "{\"ok\":false,\"mensaje\":\"" + escapar(resultado.mensaje) + "\"}");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            escribir(response, "{\"ok\":false,\"mensaje\":\"Error interno al consultar el DNI.\"}");
+        }
+    }
+
+    private void escribir(HttpServletResponse response, String json) throws IOException {
+        try (PrintWriter out = response.getWriter()) {
+            out.print(json);
+        }
+    }
+
+    private String escapar(String s) {
+        if (s == null) return "";
+        return s.replace("\\", "\\\\").replace("\"", "\\\"");
+    }
+}

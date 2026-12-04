@@ -1,0 +1,43 @@
+
+body {
+    font-family:'DM Sans',sans-serif;
+    background:#f4f6f9;
+}
+.logo-name {
+    font-family:'DM Serif Display',serif;
+    color:#0d1f3c;
+}
+.btn-gold {
+    background:#c4880a;
+    color:#fff;
+    border-radius:50px;
+    border:none;
+    transition:.2s;
+}
+.btn-gold:hover {
+    background:#9e6e08;
+    color:#fff;
+}
+.card {
+    border-radius:16px;
+    border:none;
+    box-shadow:0 10px 30px rgba(0,0,0,.05);
+}
+.table thead th {
+    color:#6c757d;
+    font-size:.78rem;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    border-top:none;
+}
+.stat-chip {
+    border-radius:14px;
+    padding:1rem 1.25rem;
+    text-align:center;
+}
+.diag-cell {
+    max-width:180px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}

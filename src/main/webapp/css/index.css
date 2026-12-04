@@ -1,0 +1,219 @@
+
+:root {
+    --navy: #0d1f3c;
+    --gold: #c4880a;
+    --gold-light: #f0a830;
+    --cream: #f4f6f9;
+    --cream-dark: #ede9e0;
+}
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    scroll-behavior: smooth;
+}
+h1,h2,h3,.serif {
+    font-family: 'DM Serif Display', serif;
+}
+.navbar {
+    background: rgba(247,245,240,0.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(13,31,60,0.08);
+}
+.logo-name {
+    font-family: 'DM Serif Display', serif;
+    color: var(--navy);
+    font-size: 1.25rem;
+}
+.nav-link {
+    color: var(--navy) !important;
+    font-weight: 500;
+    transition: color .2s;
+}
+.nav-link:hover {
+    color: var(--gold) !important;
+}
+.btn-gold {
+    background: var(--gold);
+    color: #fff;
+    border-radius: 50px;
+    border: none;
+    padding: .55rem 1.5rem;
+    font-weight: 500;
+    transition: background .2s, transform .15s;
+}
+.btn-gold:hover {
+    background: #9e6e08;
+    color: #fff;
+    transform: translateY(-1px);
+}
+.btn-outline-navy {
+    border: 2px solid var(--navy);
+    color: var(--navy);
+    border-radius: 50px;
+    padding: .5rem 1.4rem;
+    font-weight: 500;
+    background: transparent;
+    transition: .2s;
+}
+.btn-outline-navy:hover {
+    background: var(--navy);
+    color: #fff;
+}
+/* ─── HERO ─── */
+.hero {
+    min-height: 92vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, var(--navy) 0%, #1a3a6b 55%, #2a527a 100%);
+    position: relative;
+    overflow: hidden;
+}
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    /* Puramente decorativo — sin esto, este overlay (position:absolute)
+       pinta por encima del contenido normal del hero (segun el orden de
+       stacking de CSS) y "atrapa" los clics de los botones/links de adentro,
+       aunque visualmente sea casi invisible (opacidad 3%). */
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-badge {
+    background: rgba(196,136,10,.2);
+    color: var(--gold-light);
+    border: 1px solid rgba(196,136,10,.3);
+    border-radius: 50px;
+    display: inline-block;
+    padding: .3rem 1rem;
+    font-size: .85rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+}
+.hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    color: #fff;
+    line-height: 1.15;
+}
+.hero .lead {
+    color: rgba(255,255,255,.75);
+    font-size: 1.15rem;
+    max-width: 520px;
+}
+.hero-stat {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 16px;
+    padding: 1.2rem 1.5rem;
+    text-align: center;
+    backdrop-filter: blur(8px);
+}
+.hero-stat-num {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    font-family: 'DM Serif Display', serif;
+}
+/* ─── ESPECIALIDADES ─── */
+.section-tag {
+    color: var(--gold);
+    font-weight: 600;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+}
+.esp-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 2rem 1.5rem;
+    border: 1px solid rgba(13,31,60,.06);
+    transition: box-shadow .25s, transform .25s;
+    text-align: center;
+    height: 100%;
+}
+.esp-card:hover {
+    box-shadow: 0 20px 50px rgba(13,31,60,.12);
+    transform: translateY(-4px);
+}
+.esp-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+}
+/* ─── TELEMEDICINA ─── */
+.tele-section {
+    background: linear-gradient(135deg, var(--navy), #1a3a6b);
+    border-radius: 28px;
+    color: #fff;
+    padding: 4rem;
+}
+.tele-badge {
+    background: rgba(196,136,10,.25);
+    color: var(--gold-light);
+    border-radius: 50px;
+    padding: .3rem .9rem;
+    font-size: .8rem;
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+/* ─── CÓMO FUNCIONA ─── */
+.step-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-family: 'DM Serif Display', serif;
+    flex-shrink: 0;
+}
+/* ─── EQUIPO ─── */
+.team-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    border: 1px solid rgba(13,31,60,.06);
+    transition: box-shadow .25s;
+}
+.team-card:hover {
+    box-shadow: 0 16px 40px rgba(13,31,60,.1);
+}
+.team-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--cream-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    border: 3px solid var(--gold);
+}
+/* ─── CONTACTO ─── */
+.contact-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 2rem;
+    border: 1px solid rgba(13,31,60,.06);
+}
+/* ─── FOOTER ─── */
+footer {
+    background: #080e1c;
+    color: rgba(255,255,255,.7);
+}
+.footer-brand {
+    font-family: 'DM Serif Display', serif;
+    color: #fff;
+    font-size: 1.4rem;
+}

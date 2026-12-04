@@ -1,0 +1,817 @@
+/* ================================================================
+   CLÍNICA UPN — main.css
+   Cubre TODOS los estilos inline de todos los JSPs.
+   Incluido automáticamente desde bootstrap.jsp.
+   ================================================================ */
+/* ── Variables ────────────────────────────────────────────────── */
+:root {
+    --navy:       #0d1f3c;
+    --navy-light: #1a3a6b;
+    --gold:       #c4880a;
+    --gold-light: #f0a830;
+    --cream:      #f4f6f9;
+    --cream-dark: #f4f4f4;
+    --green:      #198754;
+    --red:        #dc3545;
+    --radius-sm:  10px;
+    --radius-md:  16px;
+    --radius-lg:  20px;
+    --radius-xl:  28px;
+    --shadow-sm:  0 4px 14px rgba(0,0,0,.06);
+    --shadow-md:  0 10px 30px rgba(0,0,0,.07);
+    --shadow-lg:  0 20px 50px rgba(13,31,60,.12);
+}
+
+/* ── Tipografía base ──────────────────────────────────────────── */
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f4f6f9;
+    color: #1a1a2e;
+}
+
+h1, h2, h3, .serif,
+.logo-name {
+    font-family: 'DM Serif Display', serif;
+    color: var(--navy);
+}
+
+/* ── Navbar ───────────────────────────────────────────────────── */
+.navbar {
+    background: rgba(247,245,240,0.95);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(13,31,60,0.09);
+}
+
+.nav-link {
+    color: var(--navy) !important;
+    font-weight: 500;
+    transition: color .2s;
+}
+
+.nav-link:hover {
+    color: var(--gold) !important;
+}
+
+/* ── Botones ──────────────────────────────────────────────────── */
+.btn-gold {
+    background: var(--gold);
+    color: #fff;
+    border-radius: 50px;
+    border: none;
+    font-weight: 500;
+    transition: background .2s, transform .15s;
+}
+
+.btn-gold:hover,
+.btn-gold:focus {
+    background: #9e6e08;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.btn-outline-navy {
+    border: 2px solid var(--navy);
+    color: var(--navy);
+    border-radius: 50px;
+    font-weight: 500;
+    background: transparent;
+    transition: .2s;
+}
+
+.btn-outline-navy:hover {
+    background: var(--navy);
+    color: #fff;
+}
+
+/* ── Cards ────────────────────────────────────────────────────── */
+.card {
+    border-radius: var(--radius-md);
+    border: none;
+    box-shadow: var(--shadow-md);
+}
+
+/* Card con borde de color (stats admin) */
+.stat-card              {
+    border-left: 4px solid var(--navy);
+}
+.stat-card.gold         {
+    border-left-color: var(--gold);
+}
+.stat-card.green        {
+    border-left-color: var(--green);
+}
+.stat-card.red          {
+    border-left-color: var(--red);
+}
+.stat-num               {
+    font-size: 2.2rem;
+    font-weight: 700;
+    font-family: 'DM Serif Display', serif;
+}
+
+/* Card mini de stats (paciente) */
+.stat-mini {
+    background: #fff;
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    text-align: center;
+    border: 1px solid rgba(13,31,60,.07);
+}
+
+/* Card de estadísticas con borde izquierdo */
+.stat-chip {
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    text-align: center;
+}
+
+/* Card de cita (paciente - mis citas) */
+.cita-card {
+    background: #fff;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(13,31,60,.07);
+    padding: 1.25rem 1.5rem;
+    transition: box-shadow .2s;
+}
+
+.cita-card:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+/* Card de especialidad (landing) */
+.esp-card {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    padding: 2rem 1.5rem;
+    border: 1px solid rgba(13,31,60,.06);
+    transition: box-shadow .25s, transform .25s;
+    text-align: center;
+    height: 100%;
+}
+
+.esp-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-4px);
+}
+
+.esp-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+}
+
+/* Card de teleconsulta (lista) */
+.tele-card {
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(13,31,60,.08);
+    background: #fff;
+    padding: 1.5rem;
+    transition: box-shadow .25s;
+}
+
+.tele-card:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+/* Card de equipo */
+.team-card {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    border: 1px solid rgba(13,31,60,.06);
+    transition: box-shadow .25s;
+}
+
+.team-card:hover {
+    box-shadow: 0 16px 40px rgba(13,31,60,.1);
+}
+
+/* Card de contacto */
+.contact-card {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    border: 1px solid rgba(13,31,60,.06);
+}
+
+/* ── Sección hero ─────────────────────────────────────────────── */
+.hero {
+    min-height: 92vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 55%, #2a527a 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+.hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    color: #fff;
+    line-height: 1.15;
+}
+
+.hero .lead {
+    color: rgba(255,255,255,.75);
+    font-size: 1.15rem;
+    max-width: 520px;
+}
+
+.hero-badge {
+    background: rgba(196,136,10,.2);
+    color: var(--gold-light);
+    border: 1px solid rgba(196,136,10,.3);
+    border-radius: 50px;
+    display: inline-block;
+    padding: .3rem 1rem;
+    font-size: .85rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+}
+
+.hero-stat {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: var(--radius-md);
+    padding: 1.2rem 1.5rem;
+    text-align: center;
+    backdrop-filter: blur(8px);
+}
+
+.hero-stat-num {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    font-family: 'DM Serif Display', serif;
+}
+
+/* Hero de secciones internas (admin, medico) */
+.hero-admin {
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    color: #fff;
+    padding: 2.5rem 0;
+}
+
+.tele-hero {
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    color: #fff;
+    padding: 3rem 0;
+}
+
+.hero-admin h1, .hero-admin h2, .hero-admin h3,
+.tele-hero h1, .tele-hero h2, .tele-hero h3 {
+    color: #fff !important;
+}
+
+/* ── Sección telemedicina landing ─────────────────────────────── */
+.tele-section {
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    border-radius: var(--radius-xl);
+    color: #fff;
+    padding: 4rem;
+}
+
+.tele-badge {
+    background: rgba(196,136,10,.25);
+    color: var(--gold-light);
+    border-radius: 50px;
+    padding: .3rem .9rem;
+    font-size: .8rem;
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+/* ── Tablas ───────────────────────────────────────────────────── */
+.table thead th {
+    border-top: none;
+    color: #6c757d;
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-weight: 600;
+}
+
+/* ── Formularios ──────────────────────────────────────────────── */
+.form-control,
+.form-select {
+    border-radius: var(--radius-sm);
+    border: 1.5px solid rgba(13,31,60,.15);
+    padding: .65rem 1rem;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(196,136,10,.12);
+}
+
+/* ── Badges de estado ─────────────────────────────────────────── */
+.badge-pendiente  {
+    background: rgba(255,193,7,.15);
+    color: #856404;
+}
+.badge-atendida   {
+    background: rgba(25,135,84,.12);
+    color: #0a5c36;
+}
+.badge-cancelada  {
+    background: rgba(220,53,69,.1);
+    color: #842029;
+}
+
+/* ── Badges de plataforma ─────────────────────────────────────── */
+.platform-badge-meet  {
+    background: rgba(66,133,244,.15);
+    color: #4285f4;
+}
+.platform-badge-jitsi {
+    background: rgba(25,135,84,.12);
+    color: #198754;
+}
+
+/* ── Badges de estado teleconsulta ───────────────────────────── */
+.status-activa     {
+    background: rgba(25,135,84,.12);
+    color: #198754;
+}
+.status-curso      {
+    background: rgba(255,193,7,.15);
+    color: #856404;
+}
+.status-finalizado {
+    background: rgba(108,117,125,.1);
+    color: #6c757d;
+}
+
+/* ── Perfil - filas de datos ──────────────────────────────────── */
+.info-row {
+    padding: .9rem 0;
+    border-bottom: 1px solid rgba(13,31,60,.07);
+    flex-wrap: wrap;
+    row-gap: .25rem;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #6c757d;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.info-value {
+    color: var(--navy);
+    font-weight: 500;
+    min-width: 0;
+    word-break: break-word;
+    text-align: right;
+}
+
+/* ── Avatar paciente ──────────────────────────────────────────── */
+.avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,
+        var(--avatar-color, var(--navy)),
+        var(--avatar-color-alt, var(--navy-light)));
+    color: #fff;
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid var(--gold);
+    text-shadow: 0 1px 2px rgba(0,0,0,.2);
+}
+
+.team-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--cream-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    border: 3px solid var(--gold);
+}
+
+/* ── Paso a paso (landing) ────────────────────────────────────── */
+.step-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-family: 'DM Serif Display', serif;
+    flex-shrink: 0;
+}
+
+/* ── Filtros de citas ─────────────────────────────────────────── */
+.filter-tab {
+    background: transparent;
+    border: 1.5px solid rgba(13,31,60,.15);
+    color: var(--navy);
+    border-radius: 50px;
+    padding: .35rem .9rem;
+    font-size: .83rem;
+    cursor: pointer;
+    transition: .2s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.filter-tab.active,
+.filter-tab:hover {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+}
+
+/* ── Calificación (chip circular) ────────────────────────────── */
+.calif-chip {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: .85rem;
+    background: rgba(0,0,0,.06);
+}
+
+/* ── Indicador fortaleza contraseña ──────────────────────────── */
+.strength-bar {
+    height: 5px;
+    border-radius: 4px;
+    transition: all .3s;
+    margin-top: .5rem;
+}
+
+/* ── Icono de plataforma ──────────────────────────────────────── */
+.platform-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ── Celda diagnóstico con ellipsis ──────────────────────────── */
+.diag-cell {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ── Tag de sección (landing) ────────────────────────────────── */
+.section-tag {
+    color: var(--gold);
+    font-weight: 600;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+}
+
+/* ── Footer ───────────────────────────────────────────────────── */
+footer.footer-dark {
+    background: #080e1c;
+    color: rgba(255,255,255,.6);
+}
+
+.footer-brand {
+    font-family: 'DM Serif Display', serif;
+    color: #fff;
+    font-size: 1.4rem;
+}
+
+/* ── Info card de atención (atenderCita) ─────────────────────── */
+.info-cita-card {
+    background: rgba(13,31,60,.04);
+    border: 1px solid rgba(13,31,60,.1);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+}
+
+/* ── Telemedicina: card de opción de plataforma ──────────────── */
+.platform-option {
+    background: #fff;
+    border: 2px solid rgba(13,31,60,.1);
+    border-radius: var(--radius-md);
+    padding: 1.2rem;
+    cursor: pointer;
+    transition: .2s;
+    text-align: center;
+}
+
+.platform-option:hover,
+.platform-option.selected {
+    border-color: var(--gold);
+    background: rgba(196,136,10,.04);
+}
+
+/* ── Telemedicina: badge de estado con color ────────────────── */
+.tele-estado-activa     {
+    color: #198754;
+    background: rgba(25,135,84,.1);
+}
+.tele-estado-curso      {
+    color: #856404;
+    background: rgba(255,193,7,.12);
+}
+.tele-estado-finalizado {
+    color: #6c757d;
+    background: rgba(108,117,125,.08);
+}
+
+/* ── Responsive ajustes ─────────────────────────────────────── */
+@media (max-width: 768px) {
+    .hero {
+        min-height: auto;
+        padding: 8rem 0 4rem;
+    }
+    .tele-section {
+        padding: 2rem;
+    }
+    .stat-num {
+        font-size: 1.6rem;
+    }
+}
+/* ── Modo oscuro ──────────────────────────────────────────────── */
+[data-theme="dark"] {
+    --cream: #1a1d29;
+    --cream-dark: #11131c;
+}
+[data-theme="dark"] body {
+    background: var(--cream);
+    color: #e8e8ef;
+}
+[data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3,
+[data-theme="dark"] .serif, [data-theme="dark"] .logo-name {
+    color: #f0a830;
+}
+[data-theme="dark"] .card {
+    background-color: #242838;
+    color: #e8e8ef;
+}
+[data-theme="dark"] .text-muted {
+    color: #9a9ab0 !important;
+}
+[data-theme="dark"] .table {
+    color: #e8e8ef;
+}
+[data-theme="dark"] .form-control, [data-theme="dark"] .form-select {
+    background-color: #2e3346;
+    border-color: #3a3f55;
+    color: #e8e8ef;
+}
+[data-theme="dark"] .form-control::placeholder {
+    color: #7d8099;
+}
+[data-theme="dark"] .stat-mini,
+[data-theme="dark"] .cita-card,
+[data-theme="dark"] .esp-card,
+[data-theme="dark"] .tele-card,
+[data-theme="dark"] .team-card,
+[data-theme="dark"] .contact-card,
+[data-theme="dark"] .platform-option {
+    background: #242838;
+    color: #e8e8ef;
+}
+[data-theme="dark"] .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #e8e8ef;
+    color: #e8e8ef;
+}
+[data-theme="dark"] .avatar {
+    border-color: var(--gold-light);
+}
+[data-theme="dark"] .info-row {
+    border-bottom-color: rgba(255,255,255,.08);
+}
+
+/* ================================================================
+   DATATABLES — Estilo personalizado Clínica UPN
+   ================================================================ */
+.dt-container {
+    font-family: 'DM Sans', sans-serif;
+}
+
+/* ── Barra superior: search + length ─────────────────────────── */
+.dt-container .dt-layout-row:first-child {
+    background: linear-gradient(135deg, rgba(13,31,60,.03), rgba(196,136,10,.04));
+    border-radius: 14px;
+    padding: .75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.dt-container .dt-search input {
+    border: 1.5px solid rgba(13,31,60,.12) !important;
+    border-radius: 50px !important;
+    padding: .55rem 1.2rem !important;
+    font-size: .85rem !important;
+    transition: border-color .2s, box-shadow .2s;
+    background: #fff;
+    min-width: 220px;
+}
+
+.dt-container .dt-search input:focus {
+    border-color: var(--gold) !important;
+    box-shadow: 0 0 0 4px rgba(196,136,10,.1) !important;
+    outline: none;
+}
+
+.dt-container .dt-length select {
+    border: 1.5px solid rgba(13,31,60,.12) !important;
+    border-radius: 50px !important;
+    padding: .4rem .8rem !important;
+    font-size: .85rem !important;
+    background: #fff;
+    cursor: pointer;
+}
+
+.dt-container .dt-length select:focus {
+    border-color: var(--gold) !important;
+    box-shadow: 0 0 0 4px rgba(196,136,10,.1) !important;
+    outline: none;
+}
+
+.dt-container .dt-search label,
+.dt-container .dt-length label {
+    font-size: .82rem;
+    color: #6c757d;
+    font-weight: 500;
+}
+
+/* ── Tabla ────────────────────────────────────────────────────── */
+table.dataTable {
+    border-collapse: separate !important;
+    border-spacing: 0 4px !important;
+}
+
+table.dataTable thead th {
+    border-bottom: none !important;
+    background: rgba(13,31,60,.04);
+    padding: .7rem .75rem !important;
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-weight: 600;
+    color: #6c757d;
+}
+
+table.dataTable thead th:first-child {
+    border-radius: 10px 0 0 10px;
+}
+
+table.dataTable thead th:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+table.dataTable tbody tr {
+    background: #fff;
+    transition: all .2s;
+    border-radius: 10px;
+}
+
+table.dataTable tbody tr:hover {
+    background: rgba(196,136,10,.06) !important;
+    box-shadow: 0 2px 12px rgba(13,31,60,.06);
+    transform: translateY(-1px);
+}
+
+table.dataTable tbody td {
+    border-top: none !important;
+    border-bottom: none !important;
+    padding: .8rem .75rem !important;
+    vertical-align: middle;
+}
+
+table.dataTable tbody td:first-child {
+    border-radius: 10px 0 0 10px;
+}
+
+table.dataTable tbody td:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+table.dataTable.no-footer {
+    border-bottom: none !important;
+}
+
+/* ── Barra inferior: info + paginación ───────────────────────── */
+.dt-container .dt-layout-row:last-child {
+    background: rgba(13,31,60,.02);
+    border-radius: 14px;
+    padding: .5rem 1rem;
+    margin-top: 1rem;
+}
+
+.dt-container .dt-info {
+    font-size: .8rem !important;
+    color: #6c757d !important;
+    padding-top: .5rem !important;
+}
+
+.dt-container .dt-paging .dt-paging-button {
+    border: none !important;
+    border-radius: 10px !important;
+    padding: .4rem .8rem !important;
+    margin: 0 3px !important;
+    font-size: .82rem !important;
+    color: var(--navy) !important;
+    background: transparent !important;
+    font-weight: 500;
+    transition: .2s;
+}
+
+.dt-container .dt-paging .dt-paging-button:hover {
+    background: rgba(13,31,60,.08) !important;
+    color: var(--navy) !important;
+}
+
+.dt-container .dt-paging .dt-paging-button.current {
+    background: var(--navy) !important;
+    color: #fff !important;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(13,31,60,.2);
+}
+
+.dt-container .dt-paging .dt-paging-button.disabled {
+    opacity: .3 !important;
+}
+
+/* ── Icono de ordenamiento ───────────────────────────────────── */
+table.dataTable thead .dt-ordering-asc .dt-column-order::before,
+table.dataTable thead .dt-ordering-desc .dt-column-order::before {
+    color: var(--gold) !important;
+}
+
+/* ── Dark mode DataTables ────────────────────────────────────── */
+[data-theme="dark"] .dt-container .dt-layout-row:first-child,
+[data-theme="dark"] .dt-container .dt-layout-row:last-child {
+    background: rgba(255,255,255,.03);
+}
+
+[data-theme="dark"] .dt-container .dt-search input,
+[data-theme="dark"] .dt-container .dt-length select {
+    background: #2e3346 !important;
+    border-color: #3a3f55 !important;
+    color: #e8e8ef !important;
+}
+
+[data-theme="dark"] table.dataTable thead th {
+    background: rgba(255,255,255,.05);
+    color: #9a9ab0;
+}
+
+[data-theme="dark"] table.dataTable tbody tr {
+    background: #242838;
+}
+
+[data-theme="dark"] table.dataTable tbody tr:hover {
+    background: rgba(196,136,10,.1) !important;
+    box-shadow: 0 2px 12px rgba(0,0,0,.15);
+}
+
+[data-theme="dark"] .dt-container .dt-paging .dt-paging-button {
+    color: #e8e8ef !important;
+}
+
+[data-theme="dark"] .dt-container .dt-paging .dt-paging-button:hover {
+    background: rgba(255,255,255,.08) !important;
+}
+
+[data-theme="dark"] .dt-container .dt-paging .dt-paging-button.current {
+    background: var(--gold) !important;
+    color: #fff !important;
+    box-shadow: 0 2px 8px rgba(196,136,10,.3);
+}

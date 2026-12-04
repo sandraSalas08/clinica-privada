@@ -1,0 +1,18 @@
+
+/* Estilos de estado con !important para ganar a Bootstrap .badge color:#fff */
+.tele-programada{
+    background: rgba(13,110,253,.12) !important;
+    color: #0a4fa8 !important;
+}
+.tele-activa    {
+    background: rgba(25,135,84,.15)  !important;
+    color: #0a5c36 !important;
+}
+.tele-curso     {
+    background: rgba(255,193,7,.2)   !important;
+    color: #7a5000 !important;
+}
+.tele-finalizado{
+    background: rgba(108,117,125,.15)!important;
+    color: #3d4349 !important;
+}

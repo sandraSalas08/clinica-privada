@@ -1,0 +1,49 @@
+
+body {
+    font-family:'DM Sans',sans-serif;
+    background:#f4f6f9;
+}
+.logo-name {
+    font-family:'DM Serif Display',serif;
+    color:#0d1f3c;
+}
+.btn-gold {
+    background:#c4880a;
+    color:#fff;
+    border-radius:50px;
+    border:none;
+}
+.btn-gold:hover {
+    background:#9e6e08;
+    color:#fff;
+}
+.card {
+    border-radius:16px;
+    border:none;
+    box-shadow:0 10px 30px rgba(0,0,0,.05);
+}
+.table thead th {
+    color:#6c757d;
+    font-size:.8rem;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    border-top:none;
+}
+.form-control, .form-select {
+    border-radius:10px;
+    border:1.5px solid rgba(13,31,60,.15);
+}
+.form-control:focus, .form-select:focus {
+    border-color:#c4880a;
+    box-shadow:0 0 0 3px rgba(196,136,10,.12);
+}
+.calif-chip {
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+    font-size:.85rem;
+}

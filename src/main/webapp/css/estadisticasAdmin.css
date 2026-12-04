@@ -1,0 +1,50 @@
+
+body {
+    font-family:'DM Sans',sans-serif;
+    background:#f4f6f9;
+}
+.logo-name,.serif {
+    font-family:'DM Serif Display',serif;
+    color:#0d1f3c;
+}
+.btn-gold {
+    background:#c4880a;
+    color:#fff;
+    border-radius:50px;
+    border:none;
+}
+.btn-gold:hover {
+    background:#9e6e08;
+    color:#fff;
+}
+.card {
+    border-radius:16px;
+    border:none;
+    box-shadow:0 10px 30px rgba(0,0,0,.05);
+}
+.hero-admin {
+    background:linear-gradient(135deg,#0d1f3c,#1a3a6b);
+    color:#fff;
+    padding:2.5rem 0;
+}
+.stat-card {
+    border-left:4px solid #0d1f3c;
+}
+.stat-card.gold {
+    border-left-color:#c4880a;
+}
+.stat-card.green {
+    border-left-color:#198754;
+}
+.stat-card.red {
+    border-left-color:#dc3545;
+}
+.stat-num {
+    font-size:2.2rem;
+    font-weight:700;
+    font-family:'DM Serif Display',serif;
+}
+.chart-container {
+    position:relative;
+    height:280px;
+}

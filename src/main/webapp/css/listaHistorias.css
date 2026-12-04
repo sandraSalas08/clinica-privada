@@ -1,0 +1,23 @@
+
+.historia-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid rgba(13,31,60,.08);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: .75rem;
+    transition: box-shadow .2s;
+}
+.historia-card:hover {
+    box-shadow: 0 8px 28px rgba(13,31,60,.1);
+}
+.search-input {
+    border-radius: 50px;
+    border: 1.5px solid rgba(13,31,60,.15);
+    padding: .65rem 1.2rem;
+    transition: border-color .2s, box-shadow .2s;
+}
+.search-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(196,136,10,.12);
+    outline: none;
+}
