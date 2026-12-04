@@ -16,6 +16,7 @@ import pe.edu.clases.Cita;
 import pe.edu.conexion.Conexion;
 import pe.edu.dao.CitaDAO;
 import pe.edu.dao.EstadisticasDAO;
+import pe.edu.dao.AdminDAO;
 
 @WebServlet(name = "DashboardServlet", urlPatterns = {"/admin/dashboard"})
 public class DashboardServlet extends HttpServlet {
@@ -32,7 +33,9 @@ public class DashboardServlet extends HttpServlet {
 
         Conexion cnx = new Conexion();
         try (Connection con = cnx.conecta()) {
+            if (con == null) throw new java.sql.SQLException("DATABASE_UNAVAILABLE");
             EstadisticasDAO statsDAO = new EstadisticasDAO(con);
+            AdminDAO adminDAO = new AdminDAO(con);
 
             int totalPacientes = statsDAO.contarPacientes();
             int totalMedicos = statsDAO.contarMedicos();
@@ -72,6 +75,11 @@ public class DashboardServlet extends HttpServlet {
 
             request.setAttribute("totalPacientes", totalPacientes);
             request.setAttribute("totalMedicos", totalMedicos);
+            request.setAttribute("totalAdministradores", adminDAO.contarAdministradores());
+            request.setAttribute("totalFarmaceuticos", adminDAO.contarFarmaceuticos());
+            request.setAttribute("totalRecepcionistas", adminDAO.contarRecepcionistas());
+            request.setAttribute("totalEnfermeros", adminDAO.contarEnfermeros());
+            request.setAttribute("ingresosMes", adminDAO.ingresosDelMes());
             request.setAttribute("citasHoy", citasHoy);
             request.setAttribute("citasAtendidas", citasAtendidas);
             request.setAttribute("citasDeHoy", citasDeHoy);
@@ -97,8 +105,8 @@ public class DashboardServlet extends HttpServlet {
             request.getRequestDispatcher("/admin/dashboardAdmin.jsp").forward(request, response);
 
         } catch (Exception e) {
-            e.printStackTrace();
-            response.sendRedirect(request.getContextPath() + "/login.jsp");
+            getServletContext().log("Error al cargar el dashboard administrativo", e);
+            response.sendError(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
         }
     }
 }

@@ -72,6 +72,7 @@ public class AdminServlet extends HttpServlet {
             request.setAttribute("practicantes",        practicantes);
             request.setAttribute("farmaceuticos",       farmaceuticos);
             request.setAttribute("recepcionistas",      recepcionistas);
+            request.setAttribute("enfermeros", dao.contarEnfermeros());
             request.setAttribute("ingresosDelMes",      String.format("%.2f", ingresosDelMes));
             request.setAttribute("citasLabels",         citasParts.length>0 ? citasParts[0] : "[]");
             request.setAttribute("citasData",           citasParts.length>1 ? citasParts[1] : "[]");
@@ -86,7 +87,7 @@ public class AdminServlet extends HttpServlet {
  
         } catch (Exception e) {
             e.printStackTrace();
-            request.setAttribute("errorDashboard", "Error al cargar estadísticas: " + e.getMessage());
+            request.setAttribute("errorDashboard", "No se pudieron cargar las estadísticas. Intenta actualizar la página.");
             request.getRequestDispatcher("/admin/homeAdmin.jsp").forward(request, response);
         }
 

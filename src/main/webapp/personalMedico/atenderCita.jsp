@@ -58,7 +58,6 @@
                                         <% if (horaCita != null) {%>
                                         <i class="bi bi-clock me-1"></i><%= horaCita%>
                                         <% }%>
-                                        <small>Cita #<%= idCitaStr%></small>
                                     </div>
                                 </div>
                                 <div class="col-auto">

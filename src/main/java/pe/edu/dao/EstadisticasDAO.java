@@ -84,7 +84,7 @@ public class EstadisticasDAO {
     public Map<String, Integer> citasPorMes() {
         Map<String, Integer> mapa = new LinkedHashMap<>();
         String sql = """
-            SELECT DATE_FORMAT(fecha, '%b %Y') AS mes,
+            SELECT DATE_FORMAT(MIN(fecha), '%b %Y') AS mes,
                    COUNT(*) AS total
             FROM   cita
             WHERE  fecha >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)

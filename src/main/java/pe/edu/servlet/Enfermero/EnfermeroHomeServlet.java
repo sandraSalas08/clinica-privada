@@ -32,7 +32,7 @@ public class EnfermeroHomeServlet extends HttpServlet {
             request.setAttribute("agenda", agenda);
 
             int total = agenda.size();
-            long yaTriajeadas = contarConTriaje(con);
+            long yaTriajeadas = agenda.stream().filter(Cita::isTieneTriaje).count();
 
             request.setAttribute("totalHoy", total);
             request.setAttribute("yaTriajeadas", yaTriajeadas);

@@ -123,7 +123,7 @@ public class VentaDAO {
                    + "JOIN usuario up ON p.idUsuario = up.idUsuario "
                    + "WHERE (? IS NULL OR DATE(v.fecha) >= ?) "
                    + "AND (? IS NULL OR DATE(v.fecha) <= ?) "
-                   + "ORDER BY v.fecha DESC";
+                   + "ORDER BY v.fecha DESC, v.idVenta DESC";
         try (java.sql.PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, fechaDesde);
             ps.setString(2, fechaDesde);

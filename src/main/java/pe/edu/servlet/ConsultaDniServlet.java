@@ -14,6 +14,7 @@ import pe.edu.conexion.Conexion;
 import pe.edu.dao.ConfiguracionDAO;
 import pe.edu.service.ConsultaRucService;
 import pe.edu.service.ConsultaRucService.ResultadoRuc;
+import pe.edu.util.JsonEscaper;
 
 /** Autocompleta el nombre del cliente al emitir una boleta (DNI del
  *  cliente), usando la consulta RENIEC gratuita de decolecta.com — mismo
@@ -62,7 +63,6 @@ public class ConsultaDniServlet extends HttpServlet {
     }
 
     private String escapar(String s) {
-        if (s == null) return "";
-        return s.replace("\\", "\\\\").replace("\"", "\\\"");
+        return JsonEscaper.escape(s);
     }
 }

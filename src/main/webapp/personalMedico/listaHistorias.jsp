@@ -153,7 +153,7 @@
             document.addEventListener('DOMContentLoaded', function () {
                 if (document.getElementById('tablaHistorias')) {
                     new DataTable('#tablaHistorias', {
-                        language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'},
+                        language: window.CLINICA_DT_ES,
                         order: [[2, 'desc'], [3, 'desc']]
                     });
                 }

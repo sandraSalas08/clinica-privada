@@ -30,7 +30,11 @@ public class RecetaServlet extends HttpServlet {
 
         String idAtencionStr = request.getParameter("idAtencion");
         String idPacienteStr = request.getParameter("idPaciente");
-        int idPersonalMedico = (int) session.getAttribute("idPersonalMedico");
+        int idPersonalMedico = idProfesional(session);
+        if (idPersonalMedico <= 0) {
+            response.sendRedirect(request.getContextPath() + "/accesoDenegado.jsp");
+            return;
+        }
 
         // Antes, si idAtencion/idPaciente no venian en la URL, se
         // redirigia a la agenda sin explicar nada — y la UNICA forma de
@@ -52,8 +56,18 @@ public class RecetaServlet extends HttpServlet {
             return;
         }
 
-        request.setAttribute("idAtencion", idAtencionStr);
-        request.setAttribute("idPaciente", idPacienteStr);
+        int idAtencion;
+        int idPaciente;
+        try {
+            idAtencion = Integer.parseInt(idAtencionStr);
+            idPaciente = Integer.parseInt(idPacienteStr);
+            if (idAtencion <= 0 || idPaciente <= 0) throw new NumberFormatException();
+        } catch (NumberFormatException e) {
+            response.sendRedirect(request.getContextPath() + "/personalMedico/receta?msg=error");
+            return;
+        }
+        request.setAttribute("idAtencion", idAtencion);
+        request.setAttribute("idPaciente", idPaciente);
 
         try (Connection con = new Conexion().conecta()) {
             MedicamentoDAO medDAO = new MedicamentoDAO(con);
@@ -66,10 +80,17 @@ public class RecetaServlet extends HttpServlet {
             // esperaban por parametro de URL, que nunca se enviaba, y
             // siempre aparecia "No especificado").
             java.util.Map<String, Object> info = recetaDAO.obtenerInfoAtencion(
-                    Integer.parseInt(idAtencionStr), idPersonalMedico);
+                    idAtencion, idPersonalMedico);
             if (info != null) {
+                if (!new pe.edu.dao.CitaDAO(con).pertenecePacienteAAtencion(idAtencion, idPaciente, idPersonalMedico)) {
+                    response.sendRedirect(request.getContextPath() + "/personalMedico/receta?msg=no_autorizado");
+                    return;
+                }
                 request.setAttribute("pacienteNombre", info.get("nombrePaciente"));
                 request.setAttribute("diagnosticoAtencion", info.get("diagnostico"));
+            } else {
+                response.sendRedirect(request.getContextPath() + "/personalMedico/receta?msg=no_autorizado");
+                return;
             }
 
             request.setAttribute("misRecetas", recetaDAO.listarPorMedico(idPersonalMedico));
@@ -92,25 +113,48 @@ public class RecetaServlet extends HttpServlet {
             return;
         }
 
+        int idPersonalMedico = idProfesional(session);
+        if (idPersonalMedico <= 0) {
+            response.sendRedirect(request.getContextPath() + "/accesoDenegado.jsp");
+            return;
+        }
+
         try (Connection con = new Conexion().conecta()) {
             RecetaDAO recetaDAO = new RecetaDAO(con);
 
             int idAtencion = Integer.parseInt(request.getParameter("idAtencion"));
             int idPaciente = Integer.parseInt(request.getParameter("idPaciente"));
+            String[] medicamentos = request.getParameterValues("idMedicamento");
+            String[] cantidades = request.getParameterValues("cantidad");
+            String[] indicaciones = request.getParameterValues("indicaciones");
+            if (idAtencion <= 0 || idPaciente <= 0
+                    || !new pe.edu.dao.CitaDAO(con).pertenecePacienteAAtencion(idAtencion, idPaciente, idPersonalMedico)
+                    || (medicamentos != null && (cantidades == null || indicaciones == null
+                    || medicamentos.length != cantidades.length || medicamentos.length != indicaciones.length
+                    || medicamentos.length > 50))) {
+                response.sendRedirect(request.getContextPath() + "/personalMedico/receta?msg=no_autorizado");
+                return;
+            }
 
-            int idReceta = recetaDAO.crearReceta(idAtencion, idPaciente);
+            int[] idsMedicamento = new int[medicamentos == null ? 0 : medicamentos.length];
+            int[] cantidadesValidadas = new int[idsMedicamento.length];
+            for (int i = 0; i < idsMedicamento.length; i++) {
+                idsMedicamento[i] = Integer.parseInt(medicamentos[i]);
+                cantidadesValidadas[i] = Integer.parseInt(cantidades[i]);
+                if (idsMedicamento[i] <= 0 || cantidadesValidadas[i] <= 0
+                        || indicaciones[i] == null || indicaciones[i].length() > 1000) {
+                    response.sendRedirect(request.getContextPath() + "/personalMedico/receta?msg=error");
+                    return;
+                }
+            }
+
+            int idReceta = recetaDAO.crearReceta(idAtencion, idPaciente, idPersonalMedico);
 
             if (idReceta > 0) {
-                String[] medicamentos = request.getParameterValues("idMedicamento");
-                String[] cantidades   = request.getParameterValues("cantidad");
-                String[] indicaciones = request.getParameterValues("indicaciones");
-
-                if (medicamentos != null) {
-                    for (int i = 0; i < medicamentos.length; i++) {
-                        int idMed = Integer.parseInt(medicamentos[i]);
-                        int cant  = Integer.parseInt(cantidades[i]);
-                        String ind = indicaciones[i];
-                        recetaDAO.agregarDetalle(idReceta, idMed, cant, ind);
+                for (int i = 0; i < idsMedicamento.length; i++) {
+                    if (!recetaDAO.agregarDetalle(idReceta, idsMedicamento[i], cantidadesValidadas[i],
+                            indicaciones[i], idPersonalMedico)) {
+                        throw new IllegalArgumentException("Detalle de receta inválido");
                     }
                 }
             }
@@ -123,5 +167,10 @@ public class RecetaServlet extends HttpServlet {
             e.printStackTrace();
             response.sendRedirect(request.getContextPath() + "/personalMedico/receta?msg=error");
         }
+    }
+
+    private static int idProfesional(HttpSession session) {
+        Object value = session.getAttribute("idPersonalMedico");
+        return value instanceof Number number ? number.intValue() : -1;
     }
 }

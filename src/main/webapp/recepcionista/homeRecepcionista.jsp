@@ -22,7 +22,8 @@
             </div>
         </section>
 
-        <div class="container pb-5" style="padding-top:90px;">
+        <div class="container pb-5">
+<% if (Boolean.TRUE.equals(request.getAttribute("panelError"))) { %><div class="alert alert-danger" role="alert">No se pudieron cargar los datos del panel. Actualiza la página para volver a intentarlo.</div><% } %>
 
             <% String msg = request.getParameter("msg"); %>
             <% if ("ok".equals(msg)) { %>
@@ -36,7 +37,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <p class="text-muted mb-1 small">Citas Hoy</p>
-                                <div class="stat-num" style="color:var(--navy);">${totalHoy}</div>
+                                <div class="stat-num" style="color:var(--navy);">${empty totalHoy ? '—' : totalHoy}</div>
                                 <p class="text-muted small mb-0">Programadas</p>
                             </div>
                             <span style="font-size:2.5rem;">📅</span>
@@ -48,7 +49,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <p class="text-muted mb-1 small">Cobros Pendientes (Efectivo)</p>
-                                <div class="stat-num text-danger">${pendientesEfectivo}</div>
+                                <div class="stat-num text-danger">${empty pendientesEfectivo ? '—' : pendientesEfectivo}</div>
                                 <p class="text-muted small mb-0">Esperan pago en caja</p>
                             </div>
                             <span style="font-size:2.5rem;">💵</span>
@@ -60,7 +61,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <p class="text-muted mb-1 small">Ya Pagadas</p>
-                                <div class="stat-num text-success">${yaAtendidas}</div>
+                                <div class="stat-num text-success">${empty yaAtendidas ? '—' : yaAtendidas}</div>
                                 <p class="text-muted small mb-0">Confirmadas</p>
                             </div>
                             <span style="font-size:2.5rem;">✅</span>
@@ -73,7 +74,7 @@
             <div class="card p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="logo-name mb-0"><i class="bi bi-calendar-day me-2" style="color:var(--gold);"></i>Citas de Hoy</h5>
-                    <span class="badge rounded-pill px-3" style="background:rgba(13,31,60,.08);color:#0d1f3c;">${totalHoy} citas</span>
+                    <span class="badge rounded-pill px-3" style="background:rgba(13,31,60,.08);color:#0d1f3c;">${empty totalHoy ? '—' : totalHoy} citas</span>
                 </div>
 
                 <div class="table-responsive">
@@ -152,12 +153,7 @@
                             </tr>
                             <% } %>
                             <% if (citasHoy == null || citasHoy.isEmpty()) { %>
-                            <tr>
-                                <td colspan="8" class="text-center py-5 text-muted">
-                                    <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>
-                                    No hay citas programadas para hoy.
-                                </td>
-                            </tr>
+                            
                             <% } %>
                         </tbody>
                     </table>
@@ -239,7 +235,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             new DataTable('#tablaCitasHoy', {
-                language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'},
+                language: window.CLINICA_DT_ES,
                 order: [[0, 'asc']]
             });
         });

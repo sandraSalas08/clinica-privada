@@ -36,11 +36,12 @@
 
                 <%
                     Map<String, String> configuracionMapa = (Map<String, String>) request.getAttribute("config");
-                    java.util.function.Function<String, String> val = clave ->
-                        configuracionMapa != null && configuracionMapa.get(clave) != null ? configuracionMapa.get(clave) : "";
+                    java.util.function.Function<String, String> val = clave -> pe.edu.util.EditForm.value(request, clave,
+                        configuracionMapa != null ? configuracionMapa.get(clave) : null);
                 %>
+                <% if (request.getAttribute("editError") != null) { %><div class="alert alert-danger" role="alert"><%= pe.edu.util.Html.escape((String) request.getAttribute("editError")) %></div><% } %>
 
-                <form action="<%=request.getContextPath()%>/admin/configuracion" method="post">
+                <form data-edit-form action="<%=request.getContextPath()%>/admin/configuracion" method="post">
 
                     <div class="card p-4 mb-4">
                         <h5 class="logo-name mb-4"><i class="bi bi-hospital me-2" style="color:var(--gold);"></i>Datos de la Clínica</h5>
@@ -151,5 +152,6 @@
                 <small class="text-muted">© 2026 Clínica UPN — Panel Administrativo</small>
             </footer>
         </div>
+        <script src="<%=request.getContextPath()%>/js/edit-form-guard.js?v=1"></script>
     </body>
 </html>

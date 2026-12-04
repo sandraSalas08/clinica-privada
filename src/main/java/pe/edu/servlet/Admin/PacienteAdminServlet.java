@@ -54,12 +54,14 @@ public class PacienteAdminServlet extends HttpServlet {
                 int id = Integer.parseInt(request.getParameter("id"));
                 Paciente p = dao.buscarPorId(id);
 
+                if (p == null) { response.sendError(404, "El paciente no existe."); return; }
                 request.setAttribute("paciente", p);
                 request.getRequestDispatcher("/admin/pacienteAddEditAdmin.jsp").forward(request, response);
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            log("No se pudo cargar el paciente", e);
+            response.sendError(503, "No se pudo cargar el paciente.");
         }
     }
 
@@ -104,29 +106,31 @@ public class PacienteAdminServlet extends HttpServlet {
 
             else if ("actualizar".equals(action)) {
 
-                Paciente p = new Paciente();
-                p.setIdPaciente(Integer.parseInt(request.getParameter("idPaciente")));
-                p.setIdUsuario(Integer.parseInt(request.getParameter("idUsuario")));
-                p.setNombre(request.getParameter("nombre"));
-                p.setFechaNacimiento(java.sql.Date.valueOf(request.getParameter("fechaNacimiento")));
-                p.setSexo(request.getParameter("sexo"));
-                p.setTelefono(request.getParameter("telefono"));
-                p.setDireccion(request.getParameter("direccion"));
-
-                String email = request.getParameter("email");
+                int idPaciente = Integer.parseInt(request.getParameter("idPaciente"));
+                Paciente p = dao.buscarPorId(idPaciente);
+                if (p == null) { response.sendError(404, "El paciente no existe."); return; }
+                // Derive the related user from the database, never from a hidden input.
+                p.setNombre(pe.edu.util.EditForm.parameter(request, "nombre", p.getNombre()));
+                String fecha = request.getParameter("fechaNacimiento");
+                if (fecha != null) p.setFechaNacimiento(java.sql.Date.valueOf(fecha));
+                p.setSexo(pe.edu.util.EditForm.parameter(request, "sexo", p.getSexo()));
+                p.setTelefono(pe.edu.util.EditForm.parameter(request, "telefono", p.getTelefono()));
+                p.setDireccion(pe.edu.util.EditForm.parameter(request, "direccion", p.getDireccion()));
+                String email = pe.edu.util.EditForm.parameter(request, "email", p.getEmail());
                 String password = request.getParameter("password");
-                String dni = request.getParameter("dni");
-
+                String dni = pe.edu.util.EditForm.parameter(request, "dni", p.getDni());
+                if (p.getNombre() == null || p.getNombre().isBlank() || email == null ||
+                        !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+") || dni == null || !dni.matches("\\d{8}")) {
+                    mostrarError(request, response, p, "Revisa nombre, correo y DNI."); return;
+                }
                 String dniOwner = new pe.edu.dao.UsuarioDAO(con).verificarDniDisponible(dni, p.getIdUsuario());
                 if (dniOwner != null) {
-                    response.sendRedirect(request.getContextPath() + "/admin/gestionPacientes?action=editar&id=" + p.getIdPaciente()
-                            + "&msg=dni_duplicado&dniOwner=" + java.net.URLEncoder.encode(dniOwner, "UTF-8"));
-                    return;
+                    mostrarError(request, response, p, "El DNI ya está registrado. Revisa los datos."); return;
                 }
-
-                dao.actualizar(p, email, password, dni);
+                if (!dao.actualizar(p, email, password, dni)) {
+                    mostrarError(request, response, p, "No se pudo guardar. Revisa los datos e intenta nuevamente."); return;
+                }
             }
-
             String msg = "ok";
             if ("actualizar".equals(action)) {
                 msg = "actualizado";
@@ -152,7 +156,15 @@ public class PacienteAdminServlet extends HttpServlet {
 
         } catch (Exception e) {
             e.printStackTrace();
-            response.sendRedirect(request.getContextPath() + "/admin/usuarios?tipo=paciente&msg=error");
+            if ("actualizar".equals(action)) {
+                doGet(pe.edu.util.EditForm.retry(request, request.getParameter("idPaciente"), "No se pudo guardar. Revisa los datos."), response);
+            } else response.sendRedirect(request.getContextPath() + "/admin/usuarios?tipo=paciente&msg=error");
         }
     }
-}
+    private void mostrarError(HttpServletRequest request, HttpServletResponse response,
+                              Paciente paciente, String mensaje) throws ServletException, IOException {
+        request.setAttribute("paciente", paciente);
+        request.setAttribute("editError", mensaje);
+        response.setStatus(422);
+        request.getRequestDispatcher("/admin/pacienteAddEditAdmin.jsp").forward(request, response);
+    }}

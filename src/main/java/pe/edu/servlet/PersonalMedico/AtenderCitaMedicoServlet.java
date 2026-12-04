@@ -18,6 +18,7 @@ import jakarta.servlet.http.HttpSession;
 import pe.edu.clases.Paciente;
 import pe.edu.clases.Triaje;
 import pe.edu.dao.PacienteDAO;
+import pe.edu.dao.CitaDAO;
 import pe.edu.dao.TriajeDAO;
 import pe.edu.service.TransaccionService;
 import pe.edu.service.TransaccionService.ResultadoTransaccion;
@@ -39,19 +40,32 @@ public class AtenderCitaMedicoServlet extends HttpServlet {
             return;
         }
  
-        // 1. Capturamos los parámetros que vienen en la URL
-        String idCita = request.getParameter("idCita");
-        String idPaciente = request.getParameter("idPaciente");
+        int idCita;
+        int idPaciente;
+        int idPersonalMedico = (int) session.getAttribute("idPersonalMedico");
+        try {
+            idCita = Integer.parseInt(request.getParameter("idCita"));
+            idPaciente = Integer.parseInt(request.getParameter("idPaciente"));
+        } catch (RuntimeException e) {
+            response.sendRedirect(request.getContextPath() + "/personalMedico/agenda?msg=error");
+            return;
+        }
+        if (idCita <= 0 || idPaciente <= 0 || idPersonalMedico <= 0) {
+            response.sendRedirect(request.getContextPath() + "/personalMedico/agenda?msg=error");
+            return;
+        }
 
-        // 2. Los guardamos como atributos para que el JSP pueda leerlos
-        request.setAttribute("idCita", idCita);
-        request.setAttribute("idPaciente", idPaciente);
+        try (Connection con = new Conexion().conecta()) {
+            // El ID del paciente/cita viene de la URL: validar pertenencia antes
+            // de leer o mostrar cualquier dato clínico.
+            if (!new CitaDAO(con).perteneceAProfesional(idCita, idPaciente, idPersonalMedico)) {
+                response.sendRedirect(request.getContextPath() + "/personalMedico/agenda?msg=no_autorizado");
+                return;
+            }
+            request.setAttribute("idCita", idCita);
+            request.setAttribute("idPaciente", idPaciente);
 
-        // 3. Datos médicos ya registrados del paciente (peso, talla, tipo de
-        // sangre, alergias) para que el médico los vea/complete durante la atención.
-        if (idPaciente != null) {
-            try (Connection con = new Conexion().conecta()) {
-                Paciente p = new PacienteDAO(con).buscarPorId(Integer.parseInt(idPaciente));
+            Paciente p = new PacienteDAO(con).buscarPorId(idPaciente);
                 if (p != null) {
                     request.setAttribute("pesoPaciente", p.getPeso());
                     request.setAttribute("tallaPaciente", p.getTalla());
@@ -59,24 +73,17 @@ public class AtenderCitaMedicoServlet extends HttpServlet {
                     request.setAttribute("alergiasPaciente", p.getAlergias());
                 }
 
-                // Si enfermeria ya registro el triaje de esta cita, el medico
-                // lo ve aqui mismo (de solo lectura) en vez de volver a
-                // escribirlo el mismo — evita el dato duplicado/inconsistente.
-                if (idCita != null) {
-                    Triaje triaje = new TriajeDAO(con).obtenerPorCita(Integer.parseInt(idCita));
-                    request.setAttribute("triajeEnfermeria", triaje);
-
-                    // Bloqueo duro: si el paciente eligio pagar en efectivo y
-                    // Recepcion todavia no confirmo el cobro, no se deja
-                    // registrar la atencion. Antes no habia ningun control:
-                    // se podia atender y cerrar la cita sin que nunca se
-                    // hubiera cobrado.
-                    request.setAttribute("pagoPendiente", pagoPendiente(con, Integer.parseInt(idCita)));
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+            Triaje triaje = new TriajeDAO(con).obtenerPorCita(idCita);
+            request.setAttribute("triajeEnfermeria", triaje);
+            request.setAttribute("pagoPendiente", pagoPendiente(con, idCita));
+        } catch (Exception e) {
+            getServletContext().log("No se pudo cargar una atención médica.", e);
+            response.sendRedirect(request.getContextPath() + "/error.jsp");
+            return;
         }
+
+        request.setAttribute("idCita", idCita);
+        request.setAttribute("idPaciente", idPaciente);
 
         request.getRequestDispatcher("/personalMedico/atenderCita.jsp").forward(request, response);
 
@@ -92,9 +99,18 @@ public class AtenderCitaMedicoServlet extends HttpServlet {
             return;
         }
  
+        int idCita;
+        int idPaciente;
+        int idPersonalMedico = (int) session.getAttribute("idPersonalMedico");
+        try {
+            idCita = Integer.parseInt(request.getParameter("idCita"));
+            idPaciente = Integer.parseInt(request.getParameter("idPaciente"));
+        } catch (RuntimeException e) {
+            response.sendRedirect(request.getContextPath() + "/personalMedico/agenda?msg=error");
+            return;
+        }
+
         // Parámetros del formulario
-        int    idCita        = Integer.parseInt(request.getParameter("idCita"));
-        int    idPaciente    = Integer.parseInt(request.getParameter("idPaciente"));
         String diagnostico   = request.getParameter("diagnostico");
         String tratamiento   = request.getParameter("tratamiento");
         String rawObs        = request.getParameter("observaciones");
@@ -116,6 +132,12 @@ public class AtenderCitaMedicoServlet extends HttpServlet {
  
         try (Connection con = new Conexion().conecta()) {
 
+            if (idCita <= 0 || idPaciente <= 0 || idPersonalMedico <= 0
+                    || !new CitaDAO(con).perteneceAProfesional(idCita, idPaciente, idPersonalMedico)) {
+                response.sendRedirect(request.getContextPath() + "/personalMedico/agenda?msg=no_autorizado");
+                return;
+            }
+
             // Bloqueo duro tambien aqui — el aviso en el formulario es solo
             // visual, esto es lo que realmente impide guardar si alguien
             // manda el POST directo saltandose la pantalla.
@@ -134,18 +156,19 @@ public class AtenderCitaMedicoServlet extends HttpServlet {
             ResultadoTransaccion resultado = servicio.registrarAtencionCompleta(
                     idCita, idPaciente, diagnostico, tratamiento, observaciones);
 
-            // Actualiza los datos médicos del perfil del paciente (peso de este
-            // control, talla, tipo de sangre, alergias) — el médico los ve y
-            // completa aquí mismo durante la atención.
-            try {
-                Double pesoNum = (peso != null && !peso.isBlank()) ? Double.valueOf(peso) : null;
-                Double tallaNum = (talla != null && !talla.isBlank()) ? Double.valueOf(talla) : null;
-                new PacienteDAO(con).actualizarDatosMedicos(idPaciente, pesoNum, tallaNum, tipoSangre, alergias);
-            } catch (Exception exDatos) {
-                exDatos.printStackTrace();
-            }
-
             if (resultado.isExito()) {
+                // Actualizar el perfil solo cuando la cita fue atendida. Antes
+                // podía persistirse información clínica aunque el procedimiento
+                // rechazara la operación por estado o propiedad de la cita.
+                try {
+                    Double pesoNum = (peso != null && !peso.isBlank()) ? Double.valueOf(peso) : null;
+                    Double tallaNum = (talla != null && !talla.isBlank()) ? Double.valueOf(talla) : null;
+                    new PacienteDAO(con).actualizarDatosMedicos(
+                            idPaciente, pesoNum, tallaNum, tipoSangre, alergias);
+                } catch (Exception exDatos) {
+                    getServletContext().log("No se pudieron actualizar los datos médicos del paciente.", exDatos);
+                }
+
                 // Redirigir a agenda con mensaje de éxito e info para crear receta
                 int idAtencion = resultado.getIdGenerado();
 

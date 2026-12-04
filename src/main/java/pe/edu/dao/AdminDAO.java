@@ -56,6 +56,10 @@ public class AdminDAO {
     public int contarRecepcionistas() throws SQLException {
         return contarTabla("SELECT COUNT(*) FROM recepcionista");
     }
+
+    public int contarEnfermeros() throws SQLException {
+        return contarTabla("SELECT COUNT(*) FROM enfermero");
+    }
     
     // Citas en estado 'Pendiente' //
     public int contarCitasPendientes() throws SQLException {

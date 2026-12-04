@@ -16,10 +16,10 @@ public final class Conexion {
             + "&socketTimeout=20000"
             + "&useSSL=false"
             + "&allowPublicKeyRetrieval=true";
+        
+         private static final String USER = "root";
+         private static final String PASSWORD = "EPfdUbNNuUYMjseRywxnrSQxufWEVobn";
 
-
-    private static final String USER = "root";
-    private static final String PASSWORD = "EPfdUbNNuUYMjseRywxnrSQxufWEVobn";
 
     public Connection conecta() {
         try {

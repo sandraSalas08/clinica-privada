@@ -129,7 +129,7 @@
                                             </form>
                                             <% } else if (p.isTieneHistorial()) { %>
                                             <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-2" title="Desactivar"
-                                                    onclick="abrirDesactivar('<%=ctxU%>/admin/gestionPacientes', <%= p.getIdPaciente()%>, '<%= p.getNombre() != null ? p.getNombre().replace("'", "") : "" %>', 'paciente')">
+                                                    data-desactivar-url="<%=ctxU%>/admin/gestionPacientes" data-id="<%=p.getIdPaciente()%>" data-nombre="<%=Html.escape(p.getNombre())%>" data-rol="paciente">
                                                 <i class="bi bi-slash-circle"></i> Desactivar</button>
                                             <% } else { %>
                                             <form action="<%=ctxU%>/admin/gestionPacientes" method="post" class="d-inline" onsubmit="return confirmarAccion(this, '¿Eliminar este paciente del sistema? No tiene historial clínico, se borrará por completo.');">
@@ -142,7 +142,7 @@
                                     </td>
                                 </tr>
                                 <% } } else { %>
-                                <tr><td colspan="8" class="text-center py-5 text-muted"><i class="bi bi-people fs-2 d-block mb-2"></i>No hay pacientes registrados.</td></tr>
+                                
                                 <% } %>
                             </tbody>
                         </table>
@@ -196,7 +196,7 @@
                                             </form>
                                             <% } else if (m.isTieneHistorial()) { %>
                                             <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-2" title="Desactivar"
-                                                    onclick="abrirDesactivar('<%=ctxU%>/admin/gestionMedicos', <%= m.getIdPersonalMedico()%>, '<%= m.getNombre() != null ? m.getNombre().replace("'", "") : "" %>', 'médico')">
+                                                    data-desactivar-url="<%=ctxU%>/admin/gestionMedicos" data-id="<%=m.getIdPersonalMedico()%>" data-nombre="<%=Html.escape(m.getNombre())%>" data-rol="médico">
                                                 <i class="bi bi-slash-circle"></i> Desactivar</button>
                                             <% } else { %>
                                             <form action="<%=ctxU%>/admin/gestionMedicos" method="post" class="d-inline" onsubmit="return confirmarAccion(this, '¿Eliminar este médico del sistema? No tiene historial clínico, se borrará por completo.');">
@@ -275,7 +275,7 @@
                                             </form>
                                             <% } else if (m.isTieneHistorial()) { %>
                                             <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-2" title="Desactivar"
-                                                    onclick="abrirDesactivar('<%=ctxU%>/admin/gestionMedicos', <%= m.getIdPersonalMedico()%>, '<%= m.getNombre() != null ? m.getNombre().replace("'", "") : "" %>', 'practicante')">
+                                                    data-desactivar-url="<%=ctxU%>/admin/gestionMedicos" data-id="<%=m.getIdPersonalMedico()%>" data-nombre="<%=Html.escape(m.getNombre())%>" data-rol="practicante">
                                                 <i class="bi bi-slash-circle"></i> Desactivar</button>
                                             <% } else { %>
                                             <form action="<%=ctxU%>/admin/gestionMedicos" method="post" class="d-inline" onsubmit="return confirmarAccion(this, '¿Eliminar este practicante del sistema? No tiene historial clínico, se borrará por completo.');">
@@ -340,7 +340,7 @@
                                         </form>
                                         <% } else { %>
                                         <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-2" title="Desactivar"
-                                                onclick="abrirDesactivar('<%=ctxU%>/admin/gestionAdministradores', <%= a.getIdAdministrador()%>, '<%= a.getNombre() != null ? a.getNombre().replace("'", "") : "" %>', 'administrador')">
+                                                data-desactivar-url="<%=ctxU%>/admin/gestionAdministradores" data-id="<%=a.getIdAdministrador()%>" data-nombre="<%=Html.escape(a.getNombre())%>" data-rol="administrador">
                                             <i class="bi bi-slash-circle"></i> Desactivar</button>
                                         <% } %>
                                     </td>
@@ -398,7 +398,7 @@
                                         </form>
                                         <% } else { %>
                                         <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-2" title="Desactivar"
-                                                onclick="abrirDesactivar('<%=ctxU%>/admin/gestionFarmaceuticos', <%= f.getIdUsuario()%>, '<%= f.getNombre() != null ? f.getNombre().replace("'", "") : "" %>', 'farmacéutico')">
+                                                data-desactivar-url="<%=ctxU%>/admin/gestionFarmaceuticos" data-id="<%=f.getIdUsuario()%>" data-nombre="<%=Html.escape(f.getNombre())%>" data-rol="farmacéutico">
                                             <i class="bi bi-slash-circle"></i> Desactivar</button>
                                         <% } %>
                                     </td>
@@ -456,7 +456,7 @@
                                         </form>
                                         <% } else { %>
                                         <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-2" title="Desactivar"
-                                                onclick="abrirDesactivar('<%=ctxU%>/admin/gestionRecepcionistas', <%= r.getIdUsuario()%>, '<%= r.getNombre() != null ? r.getNombre().replace("'", "") : "" %>', 'recepcionista')">
+                                                data-desactivar-url="<%=ctxU%>/admin/gestionRecepcionistas" data-id="<%=r.getIdUsuario()%>" data-nombre="<%=Html.escape(r.getNombre())%>" data-rol="recepcionista">
                                             <i class="bi bi-slash-circle"></i> Desactivar</button>
                                         <% } %>
                                     </td>
@@ -514,7 +514,7 @@
                                         </form>
                                         <% } else if (en.isTieneHistorial()) { %>
                                         <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-2" title="Desactivar"
-                                                onclick="abrirDesactivar('<%=ctxU%>/admin/gestionEnfermeros', <%= en.getIdUsuario()%>, '<%= en.getNombre() != null ? en.getNombre().replace("'", "") : "" %>', 'enfermero')">
+                                                data-desactivar-url="<%=ctxU%>/admin/gestionEnfermeros" data-id="<%=en.getIdUsuario()%>" data-nombre="<%=Html.escape(en.getNombre())%>" data-rol="enfermero">
                                             <i class="bi bi-slash-circle"></i> Desactivar</button>
                                         <% } else { %>
                                         <form action="<%=ctxU%>/admin/gestionEnfermeros" method="post" class="d-inline" onsubmit="return confirmarAccion(this, '¿Eliminar este enfermero del sistema? No tiene historial clínico, se borrará por completo.');">
@@ -583,12 +583,19 @@
             document.addEventListener('DOMContentLoaded', function () {
                 if (document.getElementById('tablaUsuarios')) {
                     new DataTable('#tablaUsuarios', {
-                        language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'},
+                        language: window.CLINICA_DT_ES,
                         // Sin esto, DataTables ordena por "Nombre" (1ra columna) y
                         // pisa el orden por id DESC que ya trae el SP (mas reciente arriba).
                         order: []
                     });
                 }
+            });
+
+            document.querySelectorAll('[data-desactivar-url]').forEach(function (boton) {
+                boton.addEventListener('click', function () {
+                    abrirDesactivar(this.dataset.desactivarUrl, this.dataset.id,
+                            this.dataset.nombre, this.dataset.rol);
+                });
             });
 
             function abrirDesactivar(actionUrl, id, nombre, rolTexto) {

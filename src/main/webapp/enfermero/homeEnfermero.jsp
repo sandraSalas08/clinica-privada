@@ -22,7 +22,7 @@
             </div>
         </section>
 
-        <div class="container pb-5" style="padding-top:90px;">
+        <div class="container pb-5">
 
             <%-- STATS --%>
             <div class="row g-3 mb-4">

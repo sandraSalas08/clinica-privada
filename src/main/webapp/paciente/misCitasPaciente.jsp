@@ -227,12 +227,7 @@
                                     }
                                 } else {
                                 %>
-                                <tr>
-                                    <td colspan="6" class="text-center py-5 text-muted">
-                                        <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>
-                                        Todavía no tienes citas registradas.
-                                    </td>
-                                </tr>
+                                
                                 <% }%>
                             </tbody>
                         </table>
@@ -251,7 +246,7 @@
             document.addEventListener('DOMContentLoaded', function () {
                 if (document.getElementById('tablaMisCitas')) {
                     new DataTable('#tablaMisCitas', {
-                        language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'},
+                        language: window.CLINICA_DT_ES,
                         // Antes ordenaba por fecha/hora de la cita (columnas 3 y 4);
                         // ahora se respeta el orden del SP (fechaCreacion DESC).
                         order: []

@@ -14,6 +14,7 @@ import pe.edu.conexion.Conexion;
 import pe.edu.dao.ConfiguracionDAO;
 import pe.edu.service.ConsultaRucService;
 import pe.edu.service.ConsultaRucService.ResultadoRuc;
+import pe.edu.util.JsonEscaper;
 
 /** Autocompleta la razón social al emitir una factura (RUC del cliente),
  *  usando la consulta RUC gratuita de decolecta.com — antes ese campo era
@@ -65,7 +66,6 @@ public class ConsultaRucServlet extends HttpServlet {
     }
 
     private String escapar(String s) {
-        if (s == null) return "";
-        return s.replace("\\", "\\\\").replace("\"", "\\\"");
+        return JsonEscaper.escape(s);
     }
 }

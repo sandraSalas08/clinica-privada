@@ -160,7 +160,7 @@
             document.addEventListener('DOMContentLoaded', function () {
                 if (document.getElementById('tablaHistoriaAdmin')) {
                     new DataTable('#tablaHistoriaAdmin', {
-                        language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'},
+                        language: window.CLINICA_DT_ES,
                         // Antes ordenaba por fecha/hora de la cita (columnas 3 y 4);
                         // ahora se respeta el orden del SP (fechaCreacion DESC).
                         order: []

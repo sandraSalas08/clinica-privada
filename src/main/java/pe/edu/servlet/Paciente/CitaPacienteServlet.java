@@ -34,7 +34,7 @@ public class CitaPacienteServlet extends HttpServlet {
             throws ServletException, IOException {
         HttpSession session = request.getSession(false);
 
-        if (session == null || session.getAttribute("rol") == null) {
+        if (session == null || !"PACIENTE".equals(session.getAttribute("rol"))) {
             response.sendRedirect(request.getContextPath() + "/loginServlet");
             return;
         }
@@ -90,7 +90,7 @@ public class CitaPacienteServlet extends HttpServlet {
 
         HttpSession session = request.getSession(false);
 
-        if (session == null || session.getAttribute("rol") == null) {
+        if (session == null || !"PACIENTE".equals(session.getAttribute("rol"))) {
             response.sendRedirect(request.getContextPath() + "/loginServlet");
             return;
         }
@@ -102,6 +102,14 @@ public class CitaPacienteServlet extends HttpServlet {
             String tipoCita  = request.getParameter("tipoCita");
             String direccion = request.getParameter("direccionAtencion");
             if (tipoCita == null || tipoCita.isBlank()) tipoCita = "Presencial";
+            if (idPersonalMedico <= 0
+                    || fecha == null || fecha.length() != 10
+                    || hora == null || hora.length() > 5
+                    || !java.util.Set.of("Presencial", "Domicilio", "Teleconsulta").contains(tipoCita)
+                    || (direccion != null && direccion.length() > 255)) {
+                response.sendRedirect(request.getContextPath() + "/CitaPacienteServlet?msg=error");
+                return;
+            }
 
             double monto;
             try (Connection con = new Conexion().conecta()) {

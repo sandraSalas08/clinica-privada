@@ -26,7 +26,7 @@
                             <p class="text-muted">Actualiza tu información. Deja la contraseña en blanco si no deseas cambiarla.</p>
                         </div>
 
-                        <%-- MENSAJES --%>
+                        <% if (request.getAttribute("editError") != null) { %><div class="alert alert-danger" role="alert"><%= pe.edu.util.Html.escape((String) request.getAttribute("editError")) %></div><% } %><%-- MENSAJES --%>
                         <% if ("error".equals(request.getParameter("msg"))) { %>
                         <div class="alert alert-danger rounded-3 mb-4">
                             <i class="bi bi-x-circle me-2"></i>Error al guardar los cambios. Intenta de nuevo.
@@ -34,7 +34,7 @@
                         <% }%>
 
                         <div class="card p-4">
-                            <form method="post"
+                            <form data-edit-form method="post"
                                   action="<%=request.getContextPath()%>/paciente/perfil"
                                   novalidate>
 
@@ -49,14 +49,14 @@
                                     <div class="col-12">
                                         <label class="form-label fw-semibold small">Nombre completo *</label>
                                         <input type="text" name="nombre" class="form-control"
-                                               value="${nombre}" required
+                                               value="<%= pe.edu.util.EditForm.value(request, "nombre", request.getAttribute("nombre")) %>" required
                                                placeholder="Tu nombre completo">
                                     </div>
 
                                     <div class="col-md-6">
                                         <label class="form-label fw-semibold small">DNI *</label>
                                         <input type="text" name="dni" class="form-control"
-                                               value="${dni}" required
+                                               value="<%= pe.edu.util.EditForm.value(request, "dni", request.getAttribute("dni")) %>" required
                                                maxlength="8" pattern="\d{8}"
                                                placeholder="12345678">
                                     </div>
@@ -64,29 +64,29 @@
                                     <div class="col-md-6">
                                         <label class="form-label fw-semibold small">Fecha de nacimiento</label>
                                         <input type="date" name="fechaNacimiento" class="form-control"
-                                               value="${fechaNacimiento}">
+                                               value="<%= pe.edu.util.EditForm.value(request, "fechaNacimiento", request.getAttribute("fechaNacimiento")) %>">
                                     </div>
 
                                     <div class="col-md-6">
                                         <label class="form-label fw-semibold small">Sexo</label>
                                         <select name="sexo" class="form-select">
                                             <option value="">-- Seleccionar --</option>
-                                            <option value="M" ${"M".equals(sexo) ? "selected" : ""}>Masculino</option>
-                                            <option value="F" ${"F".equals(sexo) ? "selected" : ""}>Femenino</option>
+                                            <option value="M" <%= "M".equals(pe.edu.util.EditForm.value(request, "sexo", request.getAttribute("sexo"))) ? "selected" : "" %>>Masculino</option>
+                                            <option value="F" <%= "F".equals(pe.edu.util.EditForm.value(request, "sexo", request.getAttribute("sexo"))) ? "selected" : "" %>>Femenino</option>
                                         </select>
                                     </div>
 
                                     <div class="col-md-6">
                                         <label class="form-label fw-semibold small">Teléfono</label>
                                         <input type="tel" name="telefono" class="form-control"
-                                               value="${telefono}"
+                                               value="<%= pe.edu.util.EditForm.value(request, "telefono", request.getAttribute("telefono")) %>"
                                                placeholder="987654321" maxlength="9" pattern="\d{9}" title="9 dígitos">
                                     </div>
 
                                     <div class="col-12">
                                         <label class="form-label fw-semibold small">Dirección</label>
                                         <input type="text" name="direccion" class="form-control"
-                                               value="${direccion}"
+                                               value="<%= pe.edu.util.EditForm.value(request, "direccion", request.getAttribute("direccion")) %>"
                                                placeholder="Av. Lima 123, Miraflores">
                                     </div>
 
@@ -103,14 +103,14 @@
                                     <div class="col-md-4">
                                         <label class="form-label fw-semibold small">Peso (kg)</label>
                                         <input type="number" name="peso" class="form-control"
-                                               value="${peso}" step="0.1" min="0" max="400"
+                                               value="<%= pe.edu.util.EditForm.value(request, "peso", request.getAttribute("peso")) %>" step="0.1" min="0" max="400"
                                                placeholder="70.5">
                                     </div>
 
                                     <div class="col-md-4">
                                         <label class="form-label fw-semibold small">Talla (cm)</label>
                                         <input type="number" name="talla" class="form-control"
-                                               value="${talla}" step="0.1" min="0" max="250"
+                                               value="<%= pe.edu.util.EditForm.value(request, "talla", request.getAttribute("talla")) %>" step="0.1" min="0" max="250"
                                                placeholder="170">
                                     </div>
 
@@ -119,7 +119,7 @@
                                         <select name="tipoSangre" class="form-select">
                                             <option value="">-- Seleccionar --</option>
                                             <%
-                                                String tipoSangreActual = (String) request.getAttribute("tipoSangre");
+                                                String tipoSangreActual = pe.edu.util.EditForm.value(request, "tipoSangre", request.getAttribute("tipoSangre"));
                                                 for (String tipoOpt : new String[]{"O+","O-","A+","A-","B+","B-","AB+","AB-"}) {
                                                     String sel = tipoOpt.equals(tipoSangreActual) ? "selected" : "";
                                             %>
@@ -131,7 +131,7 @@
                                     <div class="col-12">
                                         <label class="form-label fw-semibold small">Alergias conocidas</label>
                                         <input type="text" name="alergias" class="form-control"
-                                               value="${alergias}"
+                                               value="<%= pe.edu.util.EditForm.value(request, "alergias", request.getAttribute("alergias")) %>"
                                                placeholder="Ej: Penicilina, polen, ninguna...">
                                     </div>
 
@@ -150,7 +150,7 @@
                                             Correo electrónico *
                                         </label>
                                         <input type="email" name="email" class="form-control"
-                                               value="${email}" required
+                                               value="<%= pe.edu.util.EditForm.value(request, "email", request.getAttribute("email")) %>" required
                                                placeholder="correo@ejemplo.com">
                                     </div>
 
@@ -210,5 +210,5 @@
             }
         </script>
 
-    </body>
+    <script src="<%=request.getContextPath()%>/js/edit-form-guard.js?v=1"></script></body>
 </html>

@@ -227,7 +227,7 @@
             document.addEventListener('DOMContentLoaded', function () {
                 if (document.getElementById('tablaMisRecetas')) {
                     new DataTable('#tablaMisRecetas', {
-                        language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'},
+                        language: window.CLINICA_DT_ES,
                         order: [[1, 'desc']]
                     });
                 }

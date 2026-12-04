@@ -11,14 +11,14 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <%@ include file="/bootstrap.jsp" %>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-        <title>Dashboard — Admin</title>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+        <title>Dashboard — Admin</title><link rel="stylesheet" href="${pageContext.request.contextPath}/css/dashboard-layout.css?v=1">
     </head>
     <body>
 
         <%@ include file="sidebar.jsp" %>
 
-        <div class="main-content">
+        <div class="main-content admin-dashboard">
 
             <section class="hero-admin text-center mb-4">
                 <div class="container">
@@ -31,34 +31,51 @@
             </div>
             <div class="container pb-5">
 
-                <%-- ── KPIs OPERATIVOS (hoy) ── --%>
-                <div class="row g-3">
-                    <div class="col-6 col-md-4 col-lg"><div class="card stat-card p-3 h-100">
-                            <h6 class="text-muted small mb-1">Pacientes</h6>
-                            <div class="stat-num" id="kpiPacientes" style="color:#0d1f3c; font-size:1.8rem;"><%= request.getAttribute("totalPacientes")%></div>
-                        </div></div>
-                    <div class="col-6 col-md-4 col-lg"><div class="card stat-card gold p-3 h-100">
-                            <h6 class="text-muted small mb-1">Personal Médico</h6>
-                            <div class="stat-num" id="kpiMedicos" style="color:#c4880a; font-size:1.8rem;"><%= request.getAttribute("totalMedicos")%></div>
-                        </div></div>
-                    <div class="col-6 col-md-4 col-lg"><div class="card stat-card green p-3 h-100">
-                            <h6 class="text-muted small mb-1">Citas Hoy</h6>
-                            <div class="stat-num text-success" id="kpiCitasHoy" style="font-size:1.8rem;"><%= request.getAttribute("citasHoy")%></div>
-                        </div></div>
-                    <div class="col-6 col-md-4 col-lg"><div class="card stat-card p-3 h-100" style="border-left-color:#0dcaf0;">
-                            <h6 class="text-muted small mb-1">Citas Atendidas</h6>
-                            <div class="stat-num" id="kpiCitasAtendidas" style="color:#0dcaf0; font-size:1.8rem;"><%= request.getAttribute("citasAtendidas")%></div>
-                        </div></div>
-                    <div class="col-6 col-md-4 col-lg"><div class="card stat-card red p-3 h-100">
-                            <h6 class="text-muted small mb-1">Pendientes</h6>
-                            <div class="stat-num text-danger" style="font-size:1.8rem;"><%= request.getAttribute("citasPendientes")%></div>
-                        </div></div>
-                    <div class="col-6 col-md-4 col-lg"><div class="card stat-card p-3 h-100" style="border-left-color:#6f42c1;">
-                            <h6 class="text-muted small mb-1">Tasa de Cancelación</h6>
-                            <div class="stat-num" id="kpiTasaCancelacion" style="color:#6f42c1; font-size:1.8rem;"><%= request.getAttribute("tasaCancelacionPct")%>%</div>
-                        </div></div>
-                </div>
+                <section class="card border-0 shadow-sm p-3 p-lg-4 mb-4" id="panelAnalitico" data-api="<%=request.getContextPath()%>/admin/dashboardAnalytics">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                        <div><h2 class="h4 mb-1">Panel de control</h2><p class="text-muted mb-0">Indicadores y tendencias calculados desde las citas registradas.</p></div>
+                        <div class="dashboard-filters">
+                            <select class="form-select form-select-sm" id="analiticaPeriodo" aria-label="Periodo"><option value="1">Hoy</option><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="mes">Este mes</option><option value="proximos">Próximos 30 días</option><option value="personalizado">Rango personalizado</option></select>
+                            <input type="date" class="form-control form-control-sm" id="analiticaDesde" aria-label="Desde">
+                            <input type="date" class="form-control form-control-sm" id="analiticaHasta" aria-label="Hasta">
+                            <select class="form-select form-select-sm" id="analiticaEspecialidad" aria-label="Especialidad"><option value="">Todas las especialidades</option></select>
+                            <button class="btn btn-sm btn-outline-primary" id="analiticaActualizar" type="button"><i class="bi bi-arrow-clockwise"></i> Actualizar</button>
+                            <button class="btn btn-sm btn-outline-secondary" id="analiticaExportar" type="button" disabled><i class="bi bi-download"></i> CSV</button>
+                        </div>
+                    </div>
+                    <div id="analiticaEstado" class="small text-muted mb-2" role="status" aria-live="polite">Cargando métricas…</div>
+                    <button id="analiticaVerDatos" type="button" class="btn btn-sm btn-outline-secondary mb-3" hidden>Ver periodo con citas registradas</button><div class="row g-3 mb-4">
+                        <div class="col-6 col-md-4 col-xl-3"><div class="card h-100 p-3"><small class="text-muted"><i class="bi bi-people me-1"></i>Pacientes (total global)</small><strong class="fs-3" id="akPacientes">—</strong></div></div>
+                        <div class="col-6 col-md-4 col-xl-3"><div class="card h-100 p-3"><small class="text-muted"><i class="bi bi-person-badge me-1"></i>Médicos y practicantes (total global)</small><strong class="fs-3" id="akMedicos">—</strong></div></div>
+                        <div class="col-6 col-md-4 col-xl-3"><div class="card h-100 p-3"><small class="text-muted"><i class="bi bi-calendar3 me-1"></i>Citas del periodo</small><strong class="fs-3" id="akCitas">—</strong></div></div>
+                        <div class="col-6 col-md-4 col-xl-3"><div class="card h-100 p-3"><small class="text-muted"><i class="bi bi-calendar-check me-1"></i>Citas de hoy (global)</small><strong class="fs-3" id="akHoy">—</strong></div></div>
+                        <div class="col-6 col-md-4 col-xl-3"><div class="card h-100 p-3"><small class="text-muted"><i class="bi bi-hourglass-split me-1"></i>Pendientes</small><strong class="fs-3" id="akPendientes">—</strong></div></div>
+                        <div class="col-6 col-md-4 col-xl-3"><div class="card h-100 p-3"><small class="text-muted"><i class="bi bi-check2-circle me-1"></i>Completadas</small><strong class="fs-3" id="akCompletadas">—</strong></div></div>
+                        <div class="col-6 col-md-4 col-xl-3"><div class="card h-100 p-3"><small class="text-muted"><i class="bi bi-calendar-x me-1"></i>Canceladas</small><strong class="fs-3" id="akCanceladas">—</strong></div></div>
+                        <div class="col-6 col-md-4 col-xl-3"><div class="card h-100 p-3"><small class="text-muted"><i class="bi bi-calendar2-plus me-1"></i>Programadas a futuro</small><strong class="fs-3" id="akProgramadas">—</strong></div></div>
+                        <div class="col-6 col-md-4 col-xl-3"><div class="card h-100 p-3"><small class="text-muted"><i class="bi bi-pie-chart me-1"></i>Cancelación del periodo</small><strong class="fs-3" id="akTasaCancelacion">—</strong><small class="text-muted">Canceladas / total</small></div></div>
+                        <div class="col-6 col-md-4 col-xl-3"><div class="card h-100 p-3"><small class="text-muted"><i class="bi bi-clipboard2-check me-1"></i>Cumplimiento vencido</small><strong class="fs-3" id="akTasaCumplimiento">—</strong><small class="text-muted">Completadas vencidas / no canceladas vencidas</small></div></div>
+                        <div class="col-6 col-md-4 col-xl-3"><div class="card h-100 p-3"><small class="text-muted">Especialidad más solicitada</small><strong class="fs-5 mt-2" id="akTopEspecialidad">—</strong><small class="text-muted" id="akTopEspecialidadTotal">Sin citas</small></div></div>
+                    </div>
+                    <h3 class="h6 text-muted mb-3">Personal administrativo e ingresos del mes</h3>
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md"><div class="card h-100 p-3"><small class="text-muted">Administradores</small><strong class="fs-4"><%= request.getAttribute("totalAdministradores") %></strong></div></div>
+                        <div class="col-6 col-md"><div class="card h-100 p-3"><small class="text-muted">Farmacéuticos</small><strong class="fs-4"><%= request.getAttribute("totalFarmaceuticos") %></strong></div></div>
+                        <div class="col-6 col-md"><div class="card h-100 p-3"><small class="text-muted">Recepcionistas</small><strong class="fs-4"><%= request.getAttribute("totalRecepcionistas") %></strong></div></div>
+                        <div class="col-6 col-md"><div class="card h-100 p-3"><small class="text-muted">Enfermería</small><strong class="fs-4"><%= request.getAttribute("totalEnfermeros") %></strong></div></div>
+                        <div class="col-12 col-md"><div class="card h-100 p-3"><small class="text-muted">Ingresos del mes (S/)</small><strong class="fs-4"><%= String.format(java.util.Locale.US, "%.2f", request.getAttribute("ingresosMes")) %></strong></div></div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-12 col-xl-8"><div class="card p-3 h-100"><h3 class="h6">Evolución de citas</h3><div style="height:280px"><canvas id="analiticaEvolucion"></canvas></div></div></div>
+                        <div class="col-12 col-xl-4"><div class="card p-3 h-100"><h3 class="h6">Estados de citas</h3><div style="height:280px"><canvas id="analiticaEstados"></canvas></div></div></div>
+                        <div class="col-12 col-lg-6"><div class="card p-3 h-100"><h3 class="h6">Citas por especialidad</h3><div style="height:300px"><canvas id="analiticaEspecialidades"></canvas></div></div></div>
+                        <div class="col-12 col-lg-6"><div class="card p-3 h-100"><h3 class="h6">Atenciones por profesional</h3><div style="height:300px"><canvas id="analiticaMedicos"></canvas></div></div></div>
+                        <div class="col-12"><div class="card p-3"><h3 class="h6">Demanda por hora reservada</h3><div style="height:260px"><canvas id="analiticaHoras"></canvas></div></div></div>
+                    </div>
+                    <p class="small text-muted mt-3 mb-0">Pacientes, personal y citas de hoy son totales globales. Los demás indicadores de este bloque corresponden al periodo y la especialidad seleccionados.</p>
+                </section>
 
+                <h2 class="h5 text-muted mt-4 mb-3">Operación y farmacia · resumen global</h2>
                 <%-- ── KPIs DE FARMACIA / HISTÓRICO (antes solo en Estadísticas) ── --%>
                 <div class="row g-3 mt-1">
                     <div class="col-md-3 col-6"><div class="card stat-card p-3 h-100">
@@ -127,12 +144,12 @@
                             <%
                                 List<Cita> citasDeHoy = (List<Cita>) request.getAttribute("citasDeHoy");
                             %>
-                            <% if (citasDeHoy != null && !citasDeHoy.isEmpty()) { %>
+                            
                             <div class="table-responsive">
                                 <table class="table table-hover align-middle">
                                     <thead><tr><th>Hora</th><th>Paciente</th><th>Médico</th><th>Estado</th></tr></thead>
                                     <tbody id="agendaHoyBody">
-                                        <% for (Cita c : citasDeHoy) {
+                                        <% if (citasDeHoy != null) for (Cita c : citasDeHoy) {
                                                 String est = c.getEstado();
                                                 String bc = "badge-pendiente";
                                                 if ("Atendida".equalsIgnoreCase(est) || "Finalizada".equalsIgnoreCase(est))
@@ -147,14 +164,10 @@
                                             <td><span class="badge rounded-pill px-3 py-2 <%= bc%>"><%= est%></span></td>
                                         </tr>
                                         <% } %>
+                                    <% if (citasDeHoy == null || citasDeHoy.isEmpty()) { %><tr><td colspan="4" class="text-center text-muted py-3">No hay citas programadas para hoy.</td></tr><% } %>
                                     </tbody>
                                 </table>
                             </div>
-                            <% } else { %>
-                            <p class="text-muted text-center py-4 mb-0">
-                                <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>No hay citas programadas para hoy.
-                            </p>
-                            <% } %>
                         </div>
                     </div>
 
@@ -188,51 +201,7 @@
                     </div>
                 </div>
 
-                <%-- ══════════ SECCIÓN: HISTÓRICO / GENERAL (antes solo en Estadísticas) ══════════ --%>
-                <h5 class="text-muted mt-4 mb-3">Histórico / General</h5>
-                <div class="row g-4">
-                    <div class="col-md-8">
-                        <div class="card p-4 h-100">
-                            <h5 class="logo-name mb-4">Citas por Especialidad</h5>
-                            <div class="chart-container" style="height:240px;">
-                                <canvas id="chartEspecialidad"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card p-4 h-100">
-                            <h5 class="logo-name mb-4">Canceladas vs No Canceladas</h5>
-                            <div class="chart-container d-flex align-items-center justify-content-center" style="height:240px;">
-                                <canvas id="chartCancelacion"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card p-4 mt-4">
-                    <h5 class="logo-name mb-4">Evolución Mensual de Citas</h5>
-                    <div class="chart-container" style="height:220px;">
-                        <canvas id="chartMensual"></canvas>
-                    </div>
-                </div>
-
                 <div class="row mt-4">
-                    <div class="col-lg-6 mb-4">
-                        <div class="card p-4 h-100">
-                            <h5 class="logo-name mb-3">Médicos con Más Atenciones</h5>
-                            <%
-                                Map<String, Integer> topMedicos = (Map<String, Integer>) request.getAttribute("topMedicos");
-                            %>
-                            <% if (topMedicos != null && !topMedicos.isEmpty()) { %>
-                            <canvas id="chartMedicos"></canvas>
-                                <% } else { %>
-                            <p class="text-muted text-center py-4 mb-0">
-                                <i class="bi bi-bar-chart fs-2 d-block mb-2"></i>Aún no hay atenciones registradas.
-                            </p>
-                            <% } %>
-                        </div>
-                    </div>
-
                     <div class="col-lg-6 mb-4">
                         <div class="card p-4 h-100">
                             <h5 class="logo-name mb-3">Top Practicantes por Calificación</h5>
@@ -258,31 +227,6 @@
                                 <i class="bi bi-mortarboard fs-2 d-block mb-2"></i>Aún no hay evaluaciones registradas.
                             </p>
                             <% } %>
-                        </div>
-                    </div>
-                </div>
-
-                <%-- Resumen general: solo lo que no se muestra ya en ningun KPI de arriba --%>
-                <div class="card p-4 mb-4">
-                    <h5 class="logo-name mb-3">Resumen General</h5>
-                    <div class="row g-3 text-center">
-                        <div class="col-6">
-                            <div class="p-3" style="background:rgba(25,135,84,.07); border-radius:12px;">
-                                <div style="font-size:1.8rem; font-weight:700; color:#198754;"><%= request.getAttribute("totalCitas")%></div>
-                                <small class="text-muted">Total de citas (histórico)</small>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <%
-                                int totalCitasResumen = (Integer) request.getAttribute("totalCitas");
-                                int citasAtendidasResumen = (Integer) request.getAttribute("citasAtendidas");
-                            %>
-                            <div class="p-3" style="background:rgba(13,31,60,.05); border-radius:12px;">
-                                <div style="font-size:1.8rem; font-weight:700; color:#0d1f3c;">
-                                    <%= totalCitasResumen > 0 ? Math.round((citasAtendidasResumen * 100.0) / totalCitasResumen) : 0%>%
-                                </div>
-                                <small class="text-muted">Tasa de atención</small>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -375,6 +319,7 @@
             const NAVY = '#0d1f3c';
             const GOLD = '#c4880a';
 
+            if (typeof Chart !== 'undefined') {
             <% if (citasHoyPorEstado != null && !citasHoyPorEstado.isEmpty()) {%>
             new Chart(document.getElementById('chartCitasHoy'), {
                 type: 'doughnut',
@@ -401,123 +346,64 @@
                 options: {plugins: {legend: {position: 'bottom', labels: {boxWidth: 12, font: {size: 10}}}}}
             });
 
-            // ── Barras especialidad (antes solo en Estadisticas) ──
-            new Chart(document.getElementById('chartEspecialidad'), {
-                type: 'bar',
-                data: {
-                    labels: <%= labelsEsp%>,
-                    datasets: [{
-                            label: 'Citas',
-                            data: <%= dataEsp%>,
-                            backgroundColor: NAVY,
-                            borderRadius: 8,
-                            borderSkipped: false
-                        }]
-                },
-                options: {
-                    plugins: {legend: {display: false}},
-                    scales: {
-                        y: {grid: {color: 'rgba(0,0,0,.05)'}, beginAtZero: true, ticks: {stepSize: 1}},
-                        x: {grid: {display: false}}
-                    },
-                    responsive: true, maintainAspectRatio: false
-                }
-            });
-
-            new Chart(document.getElementById('chartCancelacion'), {
-                type: 'doughnut',
-                data: {
-                    labels: ['Canceladas', 'No canceladas'],
-                    datasets: [{
-                            data: [<%= canceladas%>, <%= noCanceladas%>],
-                            backgroundColor: ['#dc3545', '#0d1f3c'],
-                            borderWidth: 0,
-                            hoverOffset: 8
-                        }]
-                },
-                options: {
-                    plugins: {legend: {position: 'bottom', labels: {boxWidth: 12, font: {size: 10}}}},
-                    cutout: '68%',
-                    responsive: true, maintainAspectRatio: false
-                }
-            });
-
-            // ── Línea mensual (antes solo en Estadisticas) ──
-            new Chart(document.getElementById('chartMensual'), {
-                type: 'line',
-                data: {
-                    labels: <%= labelsMes%>,
-                    datasets: [{
-                            label: 'Citas',
-                            data: <%= dataMes%>,
-                            borderColor: GOLD,
-                            backgroundColor: 'rgba(196,136,10,.1)',
-                            tension: 0.4, fill: true,
-                            pointBackgroundColor: GOLD,
-                            pointRadius: 4
-                        }]
-                },
-                options: {
-                    plugins: {legend: {display: false}},
-                    scales: {
-                        y: {grid: {color: 'rgba(0,0,0,.05)'}, beginAtZero: true, ticks: {stepSize: 1}},
-                        x: {grid: {display: false}}
-                    },
-                    responsive: true, maintainAspectRatio: false
-                }
-            });
-
-            new Chart(document.getElementById('chartMedicos'), {
-                type: 'bar',
-                data: {
-                    labels: [<%= lblMed.toString()%>],
-                    datasets: [{
-                            label: 'Citas atendidas',
-                            data: [<%= datMed.toString()%>],
-                            backgroundColor: '#0d1f3c',
-                            borderRadius: 6
-                        }]
-                },
-                options: {
-                    plugins: {legend: {display: false}},
-                    scales: {y: {beginAtZero: true, ticks: {stepSize: 1}}}
-                }
-            });
-            let segundosDesdeActualizacion = 0;
+            }
+            let segundosDesdeActualizacion = 0, agendaActualizando = false, agendaError = false;
             async function actualizarDashboard() {
+                if (agendaActualizando || document.hidden) return;
+                agendaActualizando = true;
                 try {
                     const r = await fetch('<%=request.getContextPath()%>/admin/dashboardDatos');
+                    if (!r.ok || r.redirected) throw new Error('No se pudo actualizar la agenda.');
                     const d = await r.json();
-                    document.getElementById('kpiPacientes').textContent = d.totalPacientes;
-                    document.getElementById('kpiMedicos').textContent = d.totalMedicos;
-                    document.getElementById('kpiCitasHoy').textContent = d.citasHoy;
-                    document.getElementById('kpiCitasAtendidas').textContent = d.citasAtendidas;
-                    document.getElementById('kpiTasaCancelacion').textContent = d.tasaCancelacionPct + '%';
+                    document.getElementById('akPacientes').textContent = d.totalPacientes;
+                    document.getElementById('akMedicos').textContent = d.totalMedicos;
+                    document.getElementById('akHoy').textContent = d.citasHoy;
+
+
 
                     const tbody = document.getElementById('agendaHoyBody');
-                    if (d.agendaHoy.length === 0) {
-                        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">No hay citas programadas para hoy.</td></tr>';
+                    if (!tbody) return;
+                    tbody.replaceChildren();
+                    if (!Array.isArray(d.agendaHoy) || d.agendaHoy.length === 0) {
+                        const row = document.createElement('tr');
+                        const cell = document.createElement('td');
+                        cell.colSpan = 4;
+                        cell.className = 'text-center text-muted py-3';
+                        cell.textContent = 'No hay citas programadas para hoy.';
+                        row.appendChild(cell);
+                        tbody.appendChild(row);
                     } else {
-                        tbody.innerHTML = d.agendaHoy.map(c => {
-                            let bc = 'badge-pendiente';
-                            if (c.estado === 'Atendida' || c.estado === 'Finalizada')
-                                bc = 'badge-atendida';
-                            else if (c.estado === 'Cancelada')
-                                bc = 'badge-cancelada';
-                            return '<tr><td>' + c.hora + '</td><td>' + c.paciente + '</td><td>' + c.medico + '</td>' +
-                                    '<td><span class="badge rounded-pill px-3 py-2 ' + bc + '">' + c.estado + '</span></td></tr>';
-                        }).join('');
+                        d.agendaHoy.forEach(c => {
+                            const row = document.createElement('tr');
+                            [c.hora, c.paciente, c.medico].forEach(value => {
+                                const cell = document.createElement('td');
+                                cell.textContent = value == null ? '' : String(value);
+                                row.appendChild(cell);
+                            });
+                            const statusCell = document.createElement('td');
+                            const badge = document.createElement('span');
+                            badge.className = 'badge rounded-pill px-3 py-2 ' +
+                                    (c.estado === 'Atendida' || c.estado === 'Finalizada' ? 'badge-atendida' :
+                                    c.estado === 'Cancelada' ? 'badge-cancelada' : 'badge-pendiente');
+                            badge.textContent = c.estado == null ? '' : String(c.estado);
+                            statusCell.appendChild(badge);
+                            row.appendChild(statusCell);
+                            tbody.appendChild(row);
+                        });
                     }
-                    segundosDesdeActualizacion = 0;
+                    segundosDesdeActualizacion = 0; agendaError = false;
                 } catch (e) {
-                    console.error(e);
-                }
+                    agendaError = true;
+                    document.getElementById('ultimaActualizacion').textContent = 'No se pudo actualizar la agenda; vuelve a intentarlo.';
+                } finally { agendaActualizando = false; }
             }
             setInterval(actualizarDashboard, 15000);
             setInterval(() => {
+                if (agendaError) return;
                 segundosDesdeActualizacion++;
                 document.getElementById('ultimaActualizacion').textContent = 'Actualizado hace ' + segundosDesdeActualizacion + 's';
             }, 1000);
         </script>
+        <script src="<%=request.getContextPath()%>/js/admin-dashboard-analytics.js?v=2" defer></script>
     </body>
 </html>

@@ -38,7 +38,10 @@ public class FarmaceuticoHomeServlet extends HttpServlet {
             request.setAttribute("recetasPend", recetasPend);
             request.setAttribute("ventasHoy",   ventasHoy);
             request.setAttribute("lotesPorVencer", lotesPorVencer);
-        } catch (Exception e) { e.printStackTrace(); }
+        } catch (Exception e) {
+            getServletContext().log("Error al cargar el panel de farmacia", e);
+            request.setAttribute("panelError", Boolean.TRUE);
+        }
 
         request.getRequestDispatcher("/farmaceutico/homeFarmaceutico.jsp").forward(request, response);
     }

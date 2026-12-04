@@ -45,7 +45,8 @@ public class RecepcionistaHomeServlet extends HttpServlet {
             request.setAttribute("pendientesEfectivo", pendientesEfectivo);
             request.setAttribute("yaAtendidas",        yaAtendidas);
         } catch (Exception e) {
-            e.printStackTrace();
+            getServletContext().log("Error al cargar el panel de recepción", e);
+            request.setAttribute("panelError", Boolean.TRUE);
         }
 
         request.getRequestDispatcher("/recepcionista/homeRecepcionista.jsp").forward(request, response);

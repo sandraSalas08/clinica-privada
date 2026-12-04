@@ -74,10 +74,6 @@
                                 <%-- MI CUENTA --%>
                                 <div class="tab-pane fade show active" id="tabCuenta">
                                     <div class="info-row d-flex justify-content-between align-items-center">
-                                        <span class="info-label"><i class="bi bi-hash me-1"></i>ID Paciente</span>
-                                        <span class="info-value">#${idPaciente}</span>
-                                    </div>
-                                    <div class="info-row d-flex justify-content-between align-items-center">
                                         <span class="info-label"><i class="bi bi-envelope me-1"></i>Correo electrónico</span>
                                         <span class="info-value">${email}</span>
                                     </div>

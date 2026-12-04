@@ -17,6 +17,23 @@
 <%-- CSS principal de la clinica --%>
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/main.css?v=3">
 
+<%-- Traducciones locales de DataTables: evita depender de un JSON remoto --%>
+<script>
+    window.CLINICA_DT_ES = Object.freeze({
+        emptyTable: 'No hay registros disponibles',
+        zeroRecords: 'No se encontraron resultados',
+        info: 'Mostrando _START_ a _END_ de _TOTAL_ registros',
+        infoEmpty: 'Mostrando 0 a 0 de 0 registros',
+        infoFiltered: '(filtrado de _MAX_ registros en total)',
+        lengthMenu: 'Mostrar _MENU_ registros',
+        search: 'Buscar:',
+        processing: 'Procesando...',
+        loadingRecords: 'Cargando...',
+        paginate: { first: 'Primero', last: 'Último', next: 'Siguiente', previous: 'Anterior' },
+        thousands: '.',
+        decimal: ','
+    });
+</script>
 <%-- Bootstrap 5 JS --%>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -54,11 +71,19 @@
 
 <script>
     var __formPendienteConfirmar = null;
+    var __botonPendienteConfirmar = null;
     // Reemplaza confirm('mensaje') nativo: usar en un onsubmit/onclick como
     // "return confirmarAccion(this, 'mensaje');" — this puede ser el <form>
     // o cualquier elemento con un .closest('form').
     function confirmarAccion(elemento, mensaje) {
-        __formPendienteConfirmar = elemento.tagName === 'FORM' ? elemento : elemento.closest('form');
+        var form = elemento.tagName === 'FORM' ? elemento : elemento.closest('form');
+        if (!form) return true;
+        if (form.dataset.confirmacionAceptada === '1') {
+            delete form.dataset.confirmacionAceptada;
+            return true;
+        }
+        __formPendienteConfirmar = form;
+        __botonPendienteConfirmar = elemento.tagName === 'BUTTON' && elemento.form === form ? elemento : null;
         document.getElementById('mensajeConfirmarGenerico').textContent = mensaje;
         new bootstrap.Modal(document.getElementById('modalConfirmarGenerico')).show();
         return false;
@@ -72,8 +97,27 @@
         var btnOk = document.getElementById('btnConfirmarGenericoOk');
         if (btnOk) {
             btnOk.addEventListener('click', function () {
-                if (__formPendienteConfirmar) __formPendienteConfirmar.submit();
+                var form = __formPendienteConfirmar;
+                var submitter = __botonPendienteConfirmar;
+                if (form) {
+                    form.dataset.confirmacionAceptada = '1';
+                    if (typeof form.requestSubmit === 'function') {
+                        if (submitter && submitter.isConnected && (submitter.type === 'submit' || submitter.type === 'image')) form.requestSubmit(submitter);
+                        else form.requestSubmit();
+                        delete form.dataset.confirmacionAceptada;
+                    } else {
+                        form.submit();
+                    }
+                }
+                __formPendienteConfirmar = null;
+                __botonPendienteConfirmar = null;
+                bootstrap.Modal.getInstance(document.getElementById('modalConfirmarGenerico'))?.hide();
             });
         }
+        var modalConfirmar = document.getElementById('modalConfirmarGenerico');
+        if (modalConfirmar) modalConfirmar.addEventListener('hidden.bs.modal', function () {
+            __formPendienteConfirmar = null;
+            __botonPendienteConfirmar = null;
+        });
     });
 </script>

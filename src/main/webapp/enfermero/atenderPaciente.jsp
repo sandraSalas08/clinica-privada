@@ -15,6 +15,7 @@
 <body>
     <%@ include file="barraEnfermero.jsp" %>
     <div class="main-content">
+            <% if (request.getAttribute("editError") != null) { %><div class="alert alert-danger" role="alert"><%= pe.edu.util.Html.escape((String) request.getAttribute("editError")) %></div><% } %>
         <div class="container py-5" style="margin-top:80px;">
 
             <div class="row justify-content-center">
@@ -89,12 +90,12 @@
                                 <div class="col-md-4">
                                     <label class="form-label fw-semibold small">Peso (kg)</label>
                                     <input type="number" name="peso" id="peso" class="form-control" step="0.1" min="1" max="300"
-                                           value="<%= t != null && t.getPeso() != null ? t.getPeso() : "" %>" placeholder="Ej: 70.5">
+                                           value="<%= pe.edu.util.EditForm.value(request, "peso", t != null ? t.getPeso() : null) %>" placeholder="Ej: 70.5">
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label fw-semibold small">Talla (cm)</label>
                                     <input type="number" name="talla" id="talla" class="form-control" step="0.1" min="0" max="250"
-                                           value="<%= t != null && t.getTalla() != null ? t.getTalla() : "" %>" placeholder="Ej: 170">
+                                           value="<%= pe.edu.util.EditForm.value(request, "talla", t != null ? t.getTalla() : null) %>" placeholder="Ej: 170">
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label fw-semibold small">IMC</label>
@@ -107,17 +108,17 @@
                                 <div class="col-md-4">
                                     <label class="form-label fw-semibold small">Presión arterial</label>
                                     <input type="text" name="presionArterial" class="form-control"
-                                           value="<%= t != null && t.getPresionArterial() != null ? t.getPresionArterial() : "" %>" placeholder="Ej: 120/80 mmHg">
+                                           value="<%= pe.edu.util.EditForm.value(request, "presionArterial", t != null ? t.getPresionArterial() : null) %>" placeholder="Ej: 120/80 mmHg">
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label fw-semibold small">Temperatura (°C)</label>
                                     <input type="number" name="temperatura" class="form-control" step="0.1" min="30" max="45"
-                                           value="<%= t != null && t.getTemperatura() != null ? t.getTemperatura() : "" %>" placeholder="Ej: 36.5">
+                                           value="<%= pe.edu.util.EditForm.value(request, "temperatura", t != null ? t.getTemperatura() : null) %>" placeholder="Ej: 36.5">
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label fw-semibold small">Sat. O2 (%)</label>
                                     <input type="number" name="saturacionOxigeno" class="form-control" min="0" max="100"
-                                           value="<%= t != null && t.getSaturacionOxigeno() != null ? t.getSaturacionOxigeno() : "" %>" placeholder="Ej: 98">
+                                           value="<%= pe.edu.util.EditForm.value(request, "saturacionOxigeno", t != null ? t.getSaturacionOxigeno() : null) %>" placeholder="Ej: 98">
                                 </div>
                             </div>
 
@@ -125,18 +126,18 @@
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold small">Frecuencia cardiaca (lpm)</label>
                                     <input type="number" name="frecuenciaCardiaca" class="form-control" min="0" max="300"
-                                           value="<%= t != null && t.getFrecuenciaCardiaca() != null ? t.getFrecuenciaCardiaca() : "" %>" placeholder="Ej: 72">
+                                           value="<%= pe.edu.util.EditForm.value(request, "frecuenciaCardiaca", t != null ? t.getFrecuenciaCardiaca() : null) %>" placeholder="Ej: 72">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold small">Frecuencia respiratoria (rpm)</label>
                                     <input type="number" name="frecuenciaRespiratoria" class="form-control" min="0" max="100"
-                                           value="<%= t != null && t.getFrecuenciaRespiratoria() != null ? t.getFrecuenciaRespiratoria() : "" %>" placeholder="Ej: 16">
+                                           value="<%= pe.edu.util.EditForm.value(request, "frecuenciaRespiratoria", t != null ? t.getFrecuenciaRespiratoria() : null) %>" placeholder="Ej: 16">
                                 </div>
                             </div>
 
                             <div class="mb-4">
                                 <label class="form-label fw-semibold small">Observaciones</label>
-                                <textarea name="observaciones" class="form-control" rows="2" placeholder="Estado general, alertas..."><%= t != null && t.getObservaciones() != null ? t.getObservaciones() : "" %></textarea>
+                                <textarea name="observaciones" class="form-control" rows="2" placeholder="Estado general, alertas..."><%= pe.edu.util.EditForm.value(request, "observaciones", t != null ? t.getObservaciones() : null) %></textarea>
                             </div>
 
                             <% if (t != null) { %>

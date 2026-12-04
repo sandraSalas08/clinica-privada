@@ -31,7 +31,7 @@
                 </div>
             </section>
 
-            <div class="container pb-5" style="padding-top:90px;">
+            <div class="container pb-5">
 
                 <% if (request.getAttribute("errorDashboard") != null) { %>
                 <div class="alert alert-danger">
@@ -112,9 +112,9 @@
                         <div class="card stat-card p-4 h-100">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <p class="text-muted mb-1 small">Practicantes</p>
-                                    <div class="stat-num" style="color:#0d1f3c;">${practicantes}</div>
-                                    <p class="text-muted small mb-0">En formación</p>
+                                    <p class="text-muted mb-1 small">Enfermería</p>
+                                    <div class="stat-num" style="color:#0d1f3c;">${enfermeros}</div>
+                                    <p class="text-muted small mb-0">Personal de enfermería</p>
                                 </div>
                                 <span style="font-size:2.5rem;">🩺</span>
                             </div>

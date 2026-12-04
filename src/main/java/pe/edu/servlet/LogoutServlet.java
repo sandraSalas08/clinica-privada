@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import pe.edu.dao.SoporteDAO;
 
 @WebServlet(name = "LogoutServlet", urlPatterns = {"/LogoutServlet"})
 public class LogoutServlet extends HttpServlet {
@@ -21,6 +22,14 @@ public class LogoutServlet extends HttpServlet {
 
         HttpSession session = request.getSession(false);
         if (session != null) {
+            if ("PACIENTE".equals(session.getAttribute("rol"))
+                    && session.getAttribute("idPaciente") instanceof Number pacienteId) {
+                try {
+                    new SoporteDAO().finalizarPaciente(pacienteId.longValue());
+                } catch (java.sql.SQLException e) {
+                    getServletContext().log("No se pudo finalizar la atención de soporte al cerrar sesión.", e);
+                }
+            }
             session.invalidate();
         }
 

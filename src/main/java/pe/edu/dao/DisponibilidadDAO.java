@@ -36,6 +36,11 @@ public class DisponibilidadDAO {
      *  metodo llamaba antes (sp_ListarDisponibilidadPorMedico / "dia" no
      *  existen) — siempre fallaba en silencio y devolvia lista vacia. */
     public List<Map<String, Object>> listarPorMedico(int idPersonalMedico) {
+        try { return listarPorMedicoParaEdicion(idPersonalMedico); }
+        catch (SQLException e) { throw new IllegalStateException("No se pudo cargar la disponibilidad", e); }
+    }
+
+    public List<Map<String, Object>> listarPorMedicoParaEdicion(int idPersonalMedico) throws SQLException {
         List<Map<String, Object>> lista = new ArrayList<>();
         String call = "{CALL sp_ListarDisponibilidad(?)}";
         try (CallableStatement cs = con.prepareCall(call)) {
@@ -50,8 +55,6 @@ public class DisponibilidadDAO {
                     lista.add(row);
                 }
             }
-        } catch (Exception e) {
-            e.printStackTrace();
         }
         return lista;
     }

@@ -1,6 +1,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="pe.edu.clases.Cita"%>
 <%@page import="java.util.List"%>
+<%@page import="pe.edu.util.Html"%>
 <%@ include file="/personalMedico/security.jsp" %>
 <!DOCTYPE html>
 <html lang="es">
@@ -118,43 +119,43 @@
                                         <tr>
                                             <td>
                                                 <div class="fw-semibold" style="color:var(--navy);">
-                                                    <%= c.getNombrePaciente() != null ? c.getNombrePaciente() : "-"%>
+                                                    <%= Html.escape(c.getNombrePaciente() != null ? c.getNombrePaciente() : "-")%>
                                                 </div>
-                                                <small class="text-muted">
-                                                    Teleconsulta #<%= c.getIdCita()%>
+                                                    <small class="text-muted">
                                                 </small>
                                             </td>
                                             <td>
                                                 <small>
-                                                    <i class="bi bi-calendar3 me-1 text-muted"></i><%= c.getFecha() != null ? c.getFecha() : "-"%>
+                                                    <i class="bi bi-calendar3 me-1 text-muted"></i><%= Html.escape(c.getFecha() != null ? c.getFecha() : "-")%>
                                                 </small><br>
                                                 <small class="fw-semibold">
-                                                    <i class="bi bi-clock me-1 text-muted"></i><%= c.getHora() != null ? c.getHora() : "-"%>
+                                                    <i class="bi bi-clock me-1 text-muted"></i><%= Html.escape(c.getHora() != null ? c.getHora() : "-")%>
                                                 </small>
                                             </td>
                                             <td>
                                                 <span class="badge rounded-pill px-3 py-2 <%= estCss%>">
-                                                    <i class="bi <%= estIcon%> me-1"></i><%= est%>
+                                                    <i class="bi <%= estIcon%> me-1"></i><%= Html.escape(est)%>
                                                 </span>
                                             </td>
                                             <td class="text-end">
-                                                <div class="d-flex gap-1 justify-content-end flex-wrap">
+                                                <div class="tele-actions d-flex gap-1 justify-content-end flex-wrap">
                                                     <% if (programada) { %>
                                                     <button type="button" class="btn btn-outline-primary btn-sm px-3 rounded-pill"
-                                                            onclick="activarTeleconsulta(<%= c.getIdCita() %>, <%= cercaDeHora %>)">
+                                                            onclick="activarTeleconsulta(<%= c.getIdConsulta() %>, <%= cercaDeHora %>)"
+                                                            title="Activar teleconsulta" aria-label="Activar teleconsulta para la cita <%= c.getIdCita() %>">
                                                         <i class="bi bi-power me-1"></i>Activar
                                                     </button>
                                                     <% } %>
                                                     <% if (activa) {%>
-                                                    <a href="<%= link%>" target="_blank"
-                                                       class="btn btn-gold btn-sm px-3 rounded-pill">
+                                                    <a href="<%= link%>" target="_blank" rel="noopener noreferrer"
+                                                       class="btn btn-gold btn-sm px-3 rounded-pill" title="Abrir videollamada" aria-label="Abrir videollamada para la cita <%= c.getIdCita() %>">
                                                         <i class="bi bi-camera-video-fill me-1"></i>Entrar
                                                     </a>
                                                     <%-- Mismo formulario completo (triaje, diagnostico, tratamiento,
                                                          receta al toque) que usa la agenda para citas presenciales —
                                                          antes esto abria un modal aparte con solo 3 campos sueltos. --%>
-                                                    <a href="<%=request.getContextPath()%>/personalMedico/atenderCita?idCita=<%= c.getIdPersonalMedico() %>&idPaciente=<%= c.getIdPaciente() %>&nombrePaciente=<%= c.getNombrePaciente() != null ? c.getNombrePaciente() : "" %>&fecha=<%= c.getFecha() != null ? c.getFecha() : "" %>&hora=<%= c.getHora() != null ? c.getHora() : "" %>"
-                                                       class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                                                    <a href="<%=request.getContextPath()%>/personalMedico/atenderCita?idCita=<%= c.getIdCita() %>&idPaciente=<%= c.getIdPaciente() %>"
+                                                       class="btn btn-outline-secondary btn-sm px-3 rounded-pill" title="Abrir formulario de atención" aria-label="Atender cita <%= c.getIdCita() %>">
                                                         <i class="bi bi-clipboard2-pulse me-1"></i>Atender
                                                     </a>
                                                     <% } %>
@@ -211,7 +212,7 @@
                         <form id="formConfirmarActivar" method="post" action="<%=request.getContextPath()%>/personalMedico/teleconsulta">
                             <input type="hidden" name="action" value="activar">
                             <input type="hidden" name="idConsulta" id="inputIdConsultaActivar">
-                            <button type="submit" class="btn btn-gold rounded-pill px-4">
+                    <button type="submit" class="btn btn-gold rounded-pill px-4" title="Confirmar activación de la sala">
                                 <i class="bi bi-power me-1"></i>Activar de todas formas
                             </button>
                         </form>
@@ -226,15 +227,29 @@
             document.addEventListener('DOMContentLoaded', function () {
                 if (document.getElementById('tablaTeleconsultas')) {
                     new DataTable('#tablaTeleconsultas', {
-                        language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'}
+                        language: window.CLINICA_DT_ES,
+                        order: [[1, 'desc'], [2, 'desc']]
                     });
                 }
             });
 
-            function activarTeleconsulta(idCita, cercaDeHora) {
-                document.getElementById('inputIdConsultaActivar').value = idCita;
+            let activacionEnCurso = false;
+            const formularioActivacion = document.getElementById('formConfirmarActivar');
+            formularioActivacion.addEventListener('submit', function (event) {
+                if (activacionEnCurso) {
+                    event.preventDefault();
+                    return;
+                }
+                activacionEnCurso = true;
+                formularioActivacion.setAttribute('aria-busy', 'true');
+                formularioActivacion.querySelector('[type="submit"]').disabled = true;
+            });
+
+            function activarTeleconsulta(idConsulta, cercaDeHora) {
+                if (activacionEnCurso) return;
+                document.getElementById('inputIdConsultaActivar').value = idConsulta;
                 if (cercaDeHora) {
-                    document.getElementById('formConfirmarActivar').submit();
+                    formularioActivacion.requestSubmit();
                 } else {
                     new bootstrap.Modal(document.getElementById('modalConfirmarActivar')).show();
                 }

@@ -118,7 +118,6 @@
                                 <tr>
                                     <td>
                                         <div class="fw-semibold"><%= c.getNombrePaciente() != null ? c.getNombrePaciente() : "-"%></div>
-                                        <small class="text-muted">ID Pac: <%= c.getIdPaciente()%></small>
                                     </td>
                                     <td>
                                         <div><%= c.getNombreMedico() != null ? c.getNombreMedico() : "-"%></div>
@@ -187,12 +186,7 @@
                                     }
                                 } else {
                                 %>
-                                <tr>
-                                    <td colspan="7" class="text-center py-5 text-muted">
-                                        <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>
-                                        No se encontraron citas con los filtros aplicados.
-                                    </td>
-                                </tr>
+                                
                                 <% }%>
                             </tbody>
                         </table>
@@ -254,9 +248,7 @@
 
                                                           // Activar DataTables
                                                           let table = new DataTable('#tablaCitas', {
-                                                              language: {
-                                                                  url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'
-                                                              },
+                                                              language: window.CLINICA_DT_ES,
                                                               // Sin esto, DataTables ordena por la 1ra columna (ascendente)
                                                               // y pisa el ORDER BY fechaCreacion DESC que ya trae del SP.
                                                               order: []

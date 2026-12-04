@@ -65,7 +65,8 @@ public class ConfiguracionAdminServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/admin/configuracion?msg=ok");
         } catch (Exception e) {
             e.printStackTrace();
-            response.sendRedirect(request.getContextPath() + "/admin/configuracion?msg=error");
+            request.setAttribute("editError", "No se pudo completar el guardado. Revisa los valores antes de reintentar.");
+            doGet(request, response);
         }
     }
 }

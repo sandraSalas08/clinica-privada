@@ -114,14 +114,15 @@ public class EnfermeriaAtencionServlet extends HttpServlet {
                     new AplicacionEnfermeriaDAO(con).registrar(idCita, idEnfermero, descripcion, observacionesAplicacion);
                 }
             } else {
-                Double peso = parseDouble(request.getParameter("peso"));
-                Double talla = parseDouble(request.getParameter("talla"));
-                String presion = request.getParameter("presionArterial");
-                Double temperatura = parseDouble(request.getParameter("temperatura"));
-                Integer fc = parseInt(request.getParameter("frecuenciaCardiaca"));
-                Integer fr = parseInt(request.getParameter("frecuenciaRespiratoria"));
-                Integer satO2 = parseInt(request.getParameter("saturacionOxigeno"));
-                String observaciones = request.getParameter("observaciones");
+                Triaje actual = new TriajeDAO(con).obtenerPorCita(idCita);
+                Double peso = request.getParameter("peso") == null && actual != null ? actual.getPeso() : parseDouble(request.getParameter("peso"));
+                Double talla = request.getParameter("talla") == null && actual != null ? actual.getTalla() : parseDouble(request.getParameter("talla"));
+                String presion = pe.edu.util.EditForm.parameter(request, "presionArterial", actual != null ? actual.getPresionArterial() : null);
+                Double temperatura = request.getParameter("temperatura") == null && actual != null ? actual.getTemperatura() : parseDouble(request.getParameter("temperatura"));
+                Integer fc = request.getParameter("frecuenciaCardiaca") == null && actual != null ? actual.getFrecuenciaCardiaca() : parseInt(request.getParameter("frecuenciaCardiaca"));
+                Integer fr = request.getParameter("frecuenciaRespiratoria") == null && actual != null ? actual.getFrecuenciaRespiratoria() : parseInt(request.getParameter("frecuenciaRespiratoria"));
+                Integer satO2 = request.getParameter("saturacionOxigeno") == null && actual != null ? actual.getSaturacionOxigeno() : parseInt(request.getParameter("saturacionOxigeno"));
+                String observaciones = pe.edu.util.EditForm.parameter(request, "observaciones", actual != null ? actual.getObservaciones() : null);
 
                 new TriajeDAO(con).registrar(idCita, idEnfermero, peso, talla, presion,
                         temperatura, fc, fr, satO2, observaciones);
@@ -131,18 +132,24 @@ public class EnfermeriaAtencionServlet extends HttpServlet {
 
         } catch (Exception e) {
             e.printStackTrace();
-            response.sendRedirect(request.getContextPath() + "/enfermero/atender?idCita=" + idCita + "&msg=error");
+            request.setAttribute("editError", "No se pudo guardar. Revisa los datos e intenta nuevamente.");
+            doGet(request, response);
         }
     }
 
     private Double parseDouble(String v) {
-        try { return (v == null || v.isBlank()) ? null : Double.valueOf(v); }
-        catch (NumberFormatException ex) { return null; }
+        try {
+            if (v == null || v.isBlank()) return null;
+            double value = Double.parseDouble(v);
+            if (!Double.isFinite(value)) throw new NumberFormatException();
+            return value;
+        }
+        catch (NumberFormatException ex) { throw new IllegalArgumentException("Número inválido", ex); }
     }
 
     private Integer parseInt(String v) {
         try { return (v == null || v.isBlank()) ? null : Integer.valueOf(v); }
-        catch (NumberFormatException ex) { return null; }
+        catch (NumberFormatException ex) { throw new IllegalArgumentException("Número inválido", ex); }
     }
 
     /** true si esta cita tiene un pago registrado en estado "Pendiente"

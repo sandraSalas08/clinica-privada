@@ -70,12 +70,7 @@
                                 </td>
                             </tr>
                             <% } } else { %>
-                            <tr>
-                                <td colspan="3" class="text-center py-5 text-muted">
-                                    <i class="bi bi-file-earmark-medical fs-2 d-block mb-2"></i>
-                                    No tienes reportes clínicos registrados aún.
-                                </td>
-                            </tr>
+                            
                             <% } %>
                         </tbody>
                     </table>
@@ -103,7 +98,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             new DataTable('#tablaResultados', {
-                language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'},
+                language: window.CLINICA_DT_ES,
                 order: [[2, 'desc']]
             });
         });

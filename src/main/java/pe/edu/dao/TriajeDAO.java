@@ -51,41 +51,6 @@ public class TriajeDAO {
         return lista;
     }
 
-    /** Igual que listarAgendaDelDia(), pero para una fecha cualquiera que
-     *  elija la enfermera — antes solo se podia ver la agenda de hoy. */
-    public List<Cita> listarAgendaPorFecha(String fecha) throws SQLException {
-        List<Cita> lista = new ArrayList<>();
-        String sql = "SELECT c.idCita, c.idPaciente, c.fecha, c.hora, c.estado, c.tipoCita, "
-                   + "u.nombre AS nombrePaciente, u.dni AS dniPaciente, "
-                   + "(t.idTriaje IS NOT NULL) AS tieneTriaje "
-                   + "FROM cita c "
-                   + "JOIN paciente p ON c.idPaciente = p.idPaciente "
-                   + "JOIN usuario u ON p.idUsuario = u.idUsuario "
-                   + "LEFT JOIN triaje t ON t.idCita = c.idCita "
-                   + "WHERE c.fecha = ? AND c.tipoCita IN ('Presencial','Domicilio') "
-                   + "AND c.estado IN ('Pendiente','Confirmada','En Espera','En Atencion','Atendida') "
-                   + "ORDER BY tieneTriaje ASC, c.hora ASC";
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, fecha);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Cita c = new Cita();
-                    c.setIdCita(rs.getInt("idCita"));
-                    c.setIdPaciente(rs.getInt("idPaciente"));
-                    c.setFecha(rs.getString("fecha"));
-                    c.setHora(rs.getString("hora"));
-                    c.setEstado(rs.getString("estado"));
-                    c.setTipoCita(rs.getString("tipoCita"));
-                    c.setNombrePaciente(rs.getString("nombrePaciente"));
-                    c.setDniPaciente(rs.getString("dniPaciente"));
-                    c.setTieneTriaje(rs.getBoolean("tieneTriaje"));
-                    lista.add(c);
-                }
-            }
-        }
-        return lista;
-    }
-
     public boolean citaTieneTriaje(int idCita) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement("SELECT 1 FROM triaje WHERE idCita = ?")) {
             ps.setInt(1, idCita);

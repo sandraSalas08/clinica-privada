@@ -72,8 +72,11 @@ public class TeleconsultaServlet extends HttpServlet {
         if ("activar".equals(action)) {
             try (Connection con = new Conexion().conecta()) {
                 int idConsulta = Integer.parseInt(request.getParameter("idConsulta"));
-                new TeleconsultaDAO(con).actualizarEstado(idConsulta, "ACTIVA");
-                response.sendRedirect(redirect + "?msg=activada");
+                Object idSesion = session.getAttribute("idPersonalMedico");
+                int idPersonalMedico = idSesion instanceof Integer id ? id : 0;
+                boolean actualizado = new TeleconsultaDAO(con)
+                        .actualizarEstado(idConsulta, idPersonalMedico, "ACTIVA");
+                response.sendRedirect(redirect + (actualizado ? "?msg=activada" : "?msg=error"));
             } catch (Exception e) {
                 e.printStackTrace();
                 response.sendRedirect(redirect + "?msg=error");

@@ -61,7 +61,9 @@
                 <h5 class="fw-semibold mb-4" style="color:var(--navy);">
                     <i class="bi bi-credit-card-2-front me-2" style="color:var(--gold);"></i>Elige tu método de pago
                 </h5>
+                <div class="alert alert-info small" role="note">Demostraci&oacute;n: no se realiza ning&uacute;n cargo bancario. Tarjeta y Yape/Plin registran un resultado simulado.</div>
 
+                <div class="alert alert-info small" role="note">Modo demostración: no se realiza ningún cargo bancario. Tarjeta y Yape/Plin registran un resultado simulado.</div>
                 <%-- TARJETA --%>
                 <div class="border rounded-3 p-3 mb-3" style="cursor:pointer;" onclick="mostrar('tarjeta')" id="btn-tarjeta">
                     <div class="d-flex align-items-center gap-3">

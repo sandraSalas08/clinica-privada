@@ -2,6 +2,10 @@ package pe.edu.servlet.Paciente;
 
 import java.io.IOException;
 import java.sql.Connection;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.Set;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -11,6 +15,7 @@ import jakarta.servlet.http.HttpSession;
 import pe.edu.clases.Cita;
 import pe.edu.conexion.Conexion;
 import pe.edu.dao.CitaDAO;
+import pe.edu.dao.ConfiguracionDAO;
 import pe.edu.dao.TeleconsultaDAO;
 import pe.edu.util.EmailUtil;
 
@@ -46,7 +51,7 @@ public class PagarCitaServlet extends HttpServlet {
         }
 
         String metodo = request.getParameter("metodoPago");
-        if (metodo == null) {
+        if (metodo == null || !Set.of("Tarjeta", "Yape/Plin", "Efectivo").contains(metodo)) {
             response.sendRedirect(request.getContextPath() + "/CitaPacienteServlet?msg=error");
             return;
         }
@@ -65,29 +70,49 @@ public class PagarCitaServlet extends HttpServlet {
             boolean cvvValido = cvv != null && cvv.matches("\\d{3}");
             boolean nombreValido = nombreTarjeta != null && !nombreTarjeta.isBlank();
             if (!numeroValido || !vencimientoValido || !cvvValido || !nombreValido) {
-                response.sendRedirect(request.getContextPath() + "/paciente/pagarCita?msg=datosTarjeta"
-                        + "&idPersonalMedico=" + request.getParameter("idPersonalMedico")
-                        + "&fecha=" + java.net.URLEncoder.encode(request.getParameter("fecha"), "UTF-8")
-                        + "&hora=" + java.net.URLEncoder.encode(request.getParameter("hora"), "UTF-8")
-                        + "&tipoCita=" + java.net.URLEncoder.encode(request.getParameter("tipoCita"), "UTF-8")
-                        + "&direccion=" + java.net.URLEncoder.encode(request.getParameter("direccion") != null ? request.getParameter("direccion") : "", "UTF-8")
-                        + "&monto=" + request.getParameter("monto"));
+                response.sendRedirect(request.getContextPath() + "/CitaPacienteServlet?msg=datosTarjeta");
                 return;
             }
         }
 
         try {
-            int idPaciente       = (Integer) session.getAttribute("idPaciente");
+            Object idPacienteSession = session.getAttribute("idPaciente");
+            if (!(idPacienteSession instanceof Integer)) throw new IllegalArgumentException("Sesión de paciente inválida");
+            int idPaciente = (Integer) idPacienteSession;
             int idPersonalMedico = Integer.parseInt(request.getParameter("idPersonalMedico"));
             String fecha         = request.getParameter("fecha");
             String hora          = request.getParameter("hora");
             String tipoCita      = request.getParameter("tipoCita");
             String direccion     = request.getParameter("direccion");
-            double monto         = Double.parseDouble(request.getParameter("monto"));
             if (tipoCita == null || tipoCita.isBlank()) tipoCita = "Presencial";
+            if (idPersonalMedico <= 0 || !Set.of("Presencial", "Domicilio", "Teleconsulta").contains(tipoCita)) {
+                throw new IllegalArgumentException("Datos de cita inválidos");
+            }
+            LocalDate fechaCita = LocalDate.parse(fecha);
+            LocalTime horaCita = LocalTime.parse(hora);
+            if (fechaCita.isBefore(LocalDate.now(ZoneId.of("America/Lima")))
+                    || horaCita.getMinute() % 30 != 0 || horaCita.getSecond() != 0) {
+                throw new IllegalArgumentException("Fecha u hora inválida");
+            }
+            if ("Domicilio".equals(tipoCita) && (direccion == null || direccion.isBlank())) {
+                throw new IllegalArgumentException("Indica la dirección de atención");
+            }
 
             try (Connection con = new Conexion().conecta()) {
+                if (con == null) throw new IllegalStateException("No se pudo conectar con la base de datos");
+                ConfiguracionDAO configuracion = new ConfiguracionDAO(con);
+                String claveMonto;
+                String montoPorDefecto;
+                switch (tipoCita) {
+                    case "Domicilio" -> { claveMonto = "montoConsultaDomicilio"; montoPorDefecto = "120.00"; }
+                    case "Teleconsulta" -> { claveMonto = "montoConsultaTeleconsulta"; montoPorDefecto = "40.00"; }
+                    default -> { claveMonto = "montoConsultaPresencial"; montoPorDefecto = "50.00"; }
+                }
+                double monto = Double.parseDouble(configuracion.obtener(claveMonto, montoPorDefecto));
+                if (!Double.isFinite(monto) || monto <= 0) throw new IllegalStateException("Precio de cita inválido");
                 CitaDAO dao = new CitaDAO(con);
+                con.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+                con.setAutoCommit(false);
 
                 Cita c = new Cita();
                 c.setIdPaciente(idPaciente);
@@ -113,6 +138,7 @@ public class PagarCitaServlet extends HttpServlet {
                     } else {
                         msgError = "error";
                     }
+                    con.rollback();
                     response.sendRedirect(request.getContextPath() + "/CitaPacienteServlet?msg=" + msgError);
                     return;
                 }
@@ -121,29 +147,20 @@ public class PagarCitaServlet extends HttpServlet {
                 dao.actualizarExtras(idCita, tipoCita, direccion, monto);
 
                 if ("Teleconsulta".equals(tipoCita)) {
-                    try {
-                        // Antes se creaba ya "ACTIVA" y el boton de unirse
-                        // solo dependia de estar cerca de la hora agendada
-                        // (10 min antes a 2h despues) — ni el medico ni el
-                        // paciente tenian control real. Ahora arranca en
-                        // "PROGRAMADA"; el propio medico la activa cuando
-                        // quiere empezar (ver TeleconsultaServlet, accion
-                        // "activar"), y recien ahi aparece el boton de
-                        // unirse en ambos lados.
-                        new TeleconsultaDAO(con).insertarTeleconsulta(idCita, "JITSI", "PROGRAMADA");
-                    } catch (Exception exTele) {
-                        exTele.printStackTrace();
-                    }
+                    // La reserva, el pago y la teleconsulta deben confirmarse juntos.
+                    new TeleconsultaDAO(con).insertarTeleconsulta(idCita, "JITSI", "PROGRAMADA");
                 }
 
                 String msgFinal;
                 if ("Efectivo".equals(metodo)) {
-                    dao.confirmarPago(idCita, "Efectivo-Pendiente");
+                    if (!dao.confirmarPago(idCita, "Efectivo-Pendiente")) throw new IllegalStateException("No se pudo registrar el pago pendiente");
                     msgFinal = "efectivo";
                 } else {
-                    dao.confirmarPago(idCita, metodo);
+                    if (!dao.confirmarPago(idCita, metodo)) throw new IllegalStateException("No se pudo confirmar el pago");
                     msgFinal = "pagado";
                 }
+
+                con.commit();
 
                 String emailPaciente = (String) session.getAttribute("emailPaciente");
                 if (emailPaciente != null && !emailPaciente.isBlank()) {

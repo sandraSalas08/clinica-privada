@@ -23,13 +23,21 @@ public class SessionFilter implements Filter {
             "/loginServlet",
             "/bootstrap.jsp",
             "/LogoutServlet",
+            // El asistente institucional solo consulta información pública y
+            // debe poder responder también a visitantes sin iniciar sesión.
+            "/asistente/mensaje",
+            "/asistente/contexto",
+            // Consulta p\u00fablica de horarios ocupados usada por el formulario de reserva.
+            "/horasOcupadas",
             // Agendar cita como invitado (sin sesion) y su pantalla de
             // confirmacion — antes NO estaban en esta lista, asi que el
             // filtro interceptaba el POST de un visitante real (sin sesion)
             // y lo mandaba a loginServlet antes de que PublicoServlet
             // llegara siquiera a ejecutarse. La cuenta nunca se creaba.
             "/publico/agendar",
-            "/confirmacionCitaPublico.jsp"
+            "/confirmacionCitaPublico.jsp",
+            "/health/live",
+            "/health/ready"
     );
 
     private static final Set<String> PREFIJOS_ESTATICOS = Set.of(

@@ -17,8 +17,8 @@
         } catch (Exception e) { e.printStackTrace(); }
     }
 %>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/sidebarCompact.css?v=2">
-<script src="${pageContext.request.contextPath}/js/sidebarToggle.js?v=2"></script>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/sidebarCompact.css?v=4">
+<script src="${pageContext.request.contextPath}/js/sidebarToggle.js?v=4"></script>
 
 <div class="sidebar">
     <div class="sidebar-header">
@@ -111,3 +111,6 @@
         </div>
     </div>
 </div>
+
+<link rel="stylesheet" href="<%=ctx%>/css/asistente.css?v=6">
+<%@ include file="../asistente.jsp" %>

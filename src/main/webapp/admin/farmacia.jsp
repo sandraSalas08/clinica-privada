@@ -128,12 +128,7 @@
                                     }
                                 } else {
                                 %>
-                                <tr>
-                                    <td colspan="6" class="text-center py-5 text-muted">
-                                        <i class="bi bi-capsule fs-2 d-block mb-2"></i>
-                                        No hay medicamentos registrados.
-                                    </td>
-                                </tr>
+                                
                                 <% } %>
                             </tbody>
                         </table>
@@ -257,7 +252,7 @@
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 new DataTable('#tablaMedicamentos', {
-                    language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'}
+                    language: window.CLINICA_DT_ES
                 });
             });
 
@@ -273,17 +268,26 @@
                 temporizadorBusqueda = setTimeout(async function () {
                     const r = await fetch('<%=request.getContextPath()%>/admin/farmacia?action=buscar&q=' + encodeURIComponent(texto));
                     const coincidencias = await r.json();
-                    if (!coincidencias.length) {
-                        caja.innerHTML = '';
+                    if (!Array.isArray(coincidencias) || !coincidencias.length) {
+                        caja.replaceChildren();
                         return;
                     }
-                    caja.innerHTML = '<div class="p-2" style="background:rgba(196,136,10,.08); border-radius:8px;">'
-                            + '<span class="text-muted">Ya existen: </span>'
-                            + coincidencias.map(function (m) {
-                                return '<span class="badge rounded-pill me-1" style="background:rgba(13,31,60,.08); color:#0d1f3c;">'
-                                        + m.nombre + ' (stock ' + m.stock + ')</span>';
-                            }).join('')
-                            + '</div>';
+                    caja.replaceChildren();
+                    const bloque = document.createElement('div');
+                    bloque.className = 'p-2';
+                    bloque.style.cssText = 'background:rgba(196,136,10,.08); border-radius:8px;';
+                    const etiqueta = document.createElement('span');
+                    etiqueta.className = 'text-muted';
+                    etiqueta.textContent = 'Ya existen: ';
+                    bloque.appendChild(etiqueta);
+                    coincidencias.forEach(function (m) {
+                        const badge = document.createElement('span');
+                        badge.className = 'badge rounded-pill me-1';
+                        badge.style.cssText = 'background:rgba(13,31,60,.08); color:#0d1f3c;';
+                        badge.textContent = String(m.nombre ?? '') + ' (stock ' + String(m.stock ?? '') + ')';
+                        bloque.appendChild(badge);
+                    });
+                    caja.appendChild(bloque);
                 }, 300);
             });
 
@@ -295,20 +299,6 @@
             }
 
             document.addEventListener('DOMContentLoaded', function () {
-                document.querySelectorAll('.btn-editar-med').forEach(function (btn) {
-                    btn.addEventListener('click', function () {
-                        var ds = this.dataset;
-                        document.getElementById('modalMedicamentoLabel').textContent = 'Editar Medicamento';
-                        document.getElementById('formAction').value = 'actualizar';
-                        document.getElementById('formIdMedicamento').value = ds.id;
-                        document.getElementById('formNombre').value = ds.nombre;
-                        document.getElementById('formDescripcion').value = ds.desc;
-                        document.getElementById('formPrecio').value = ds.precio;
-                        mostrarCamposLote(false);
-                        new bootstrap.Modal(document.getElementById('modalMedicamento')).show();
-                    });
-                });
-
                 document.querySelectorAll('.btn-ver-lotes').forEach(function (btn) {
                     btn.addEventListener('click', async function () {
                         var ds = this.dataset;
@@ -320,14 +310,29 @@
 
                         const r = await fetch('<%=request.getContextPath()%>/admin/farmacia?action=lotes&idMedicamento=' + ds.id);
                         const lotes = await r.json();
-                        if (!lotes.length) {
-                            tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted small">Sin lotes registrados.</td></tr>';
+                        if (!Array.isArray(lotes) || !lotes.length) {
+                            tbody.replaceChildren();
+                            const row = document.createElement('tr');
+                            const cell = document.createElement('td');
+                            cell.colSpan = 4;
+                            cell.className = 'text-center text-muted small';
+                            cell.textContent = 'Sin lotes registrados.';
+                            row.appendChild(cell);
+                            tbody.appendChild(row);
                             return;
                         }
-                        tbody.innerHTML = lotes.map(function (l) {
-                            return '<tr><td><small>' + l.numeroLote + '</small></td><td>' + l.cantidad
-                                    + '</td><td><small>' + l.fechaVencimiento + '</small></td><td><small>' + l.fechaIngreso + '</small></td></tr>';
-                        }).join('');
+                        tbody.replaceChildren();
+                        lotes.forEach(function (l) {
+                            const row = document.createElement('tr');
+                            [l.numeroLote, l.cantidad, l.fechaVencimiento, l.fechaIngreso].forEach(function (value, index) {
+                                const cell = document.createElement('td');
+                                const content = index === 0 || index > 1 ? document.createElement('small') : cell;
+                                content.textContent = value == null ? '' : String(value);
+                                if (content !== cell) cell.appendChild(content);
+                                row.appendChild(cell);
+                            });
+                            tbody.appendChild(row);
+                        });
                     });
                 });
             });
@@ -365,5 +370,5 @@
                 document.getElementById('loteFechaVencimiento').value = fecha.toISOString().split('T')[0];
             }
         </script>
-    </body>
+    <script src="<%=request.getContextPath()%>/js/medicamento-edicion.js?v=1"></script></body>
 </html>

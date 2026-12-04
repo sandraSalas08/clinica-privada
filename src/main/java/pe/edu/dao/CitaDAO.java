@@ -270,6 +270,36 @@ public class CitaDAO {
         return false;
     }
 
+    /** Comprueba que la cita pertenece al paciente y profesional de la sesión. */
+    public boolean perteneceAProfesional(int idCita, int idPaciente, int idPersonalMedico)
+            throws SQLException {
+        String sql = "SELECT 1 FROM cita WHERE idCita = ? AND idPaciente = ? AND idPersonalMedico = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idCita);
+            ps.setInt(2, idPaciente);
+            ps.setInt(3, idPersonalMedico);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    /** Comprueba que una atención corresponda al paciente y profesional autenticados. */
+    public boolean pertenecePacienteAAtencion(int idAtencion, int idPaciente, int idPersonalMedico)
+            throws SQLException {
+        String sql = "SELECT 1 FROM atencionmedica a "
+                   + "JOIN cita c ON c.idCita = a.idCita "
+                   + "WHERE a.idAtencion = ? AND c.idPaciente = ? AND c.idPersonalMedico = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idAtencion);
+            ps.setInt(2, idPaciente);
+            ps.setInt(3, idPersonalMedico);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
     public boolean eliminarCita(int idCita, int idPaciente) {
         String call = "{CALL sp_EliminarCita(?,?,?)}";
 
@@ -304,6 +334,11 @@ public class CitaDAO {
     }
 
     public boolean actualizarEstadoCita(int idCita, String nuevoEstado) {
+        if (idCita <= 0 || nuevoEstado == null
+                || !java.util.Set.of("Confirmada", "En Espera", "En Atencion", "Cancelada")
+                .contains(nuevoEstado)) {
+            return false;
+        }
         String call = "{CALL sp_ActualizarEstadoCita(?,?,?)}";
         try (CallableStatement cs = con.prepareCall(call)) {
             cs.setInt(1, idCita);
@@ -314,6 +349,22 @@ public class CitaDAO {
         } catch (Exception e) {
             e.printStackTrace();
             return false;
+        }
+    }
+
+    /** Actualiza únicamente citas asignadas al profesional autenticado. */
+    public boolean actualizarEstadoCitaDeMedico(int idCita, int idPersonalMedico, String nuevoEstado)
+            throws SQLException {
+        if (idCita <= 0 || idPersonalMedico <= 0 || !"En Atencion".equals(nuevoEstado)) {
+            return false;
+        }
+        String sql = "UPDATE cita SET estado = ? WHERE idCita = ? AND idPersonalMedico = ? "
+                + "AND estado IN ('Pendiente', 'Solicitada', 'Confirmada')";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, nuevoEstado);
+            ps.setInt(2, idCita);
+            ps.setInt(3, idPersonalMedico);
+            return ps.executeUpdate() == 1;
         }
     }
 

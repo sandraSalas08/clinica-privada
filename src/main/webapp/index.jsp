@@ -12,14 +12,10 @@
 <%@page import="java.sql.Connection"%>
 <%@page import="java.sql.PreparedStatement"%>
 <%@page import="java.sql.ResultSet"%>
-<%@page import="java.net.URLEncoder"%>
-<%@page import="java.nio.charset.StandardCharsets"%>
 <%
     // Equipo médico real de la clínica para la landing pública (antes eran 3
     // nombres inventados a mano). Solo doctores activos (no practicantes).
-    // No hay columna de foto en personalmedico, asi que se usa un avatar
-    // generado por nombre via ui-avatars.com (sin API key, solo una URL de
-    // imagen) como "foto" placeholder profesional — ver reporte de la tarea.
+    // La BD no almacena fotos; las vistas usan un avatar médico local.
     List<Map<String,String>> medicosPublico = new ArrayList<>();
     try (Connection conMedicos = new pe.edu.conexion.Conexion().conecta()) {
         String sqlMedicos = "SELECT u.nombre AS nombre, e.especialidad AS especialidad, m.idPersonalMedico AS id "
@@ -49,9 +45,6 @@
                 med.put("especialidad", especialidadMed);
                 med.put("dias", diasPorMedico.getOrDefault(idMed, ""));
                 med.put("horarios", horariosPorMedico.getOrDefault(idMed, ""));
-                med.put("avatar", "https://ui-avatars.com/api/?name="
-                        + URLEncoder.encode(nombreMed, StandardCharsets.UTF_8)
-                        + "&background=0d1f3c&color=fff&size=200&bold=true");
                 medicosPublico.add(med);
             }
         }
@@ -96,6 +89,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <%@include file="bootstrap.jsp"%>
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/asistente.css?v=6">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
         <title>Clínica UPN — Privada del Norte</title>
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/index.css?v=2">
@@ -107,9 +101,13 @@
                 text-align: center;
                 cursor: pointer;
                 color: var(--navy, #0d1f3c);
+                background: #fff;
+                font: inherit;
+                min-height: 82px;
                 transition: border-color .15s, background-color .15s;
             }
             .metodo-pago-card:hover { background: rgba(196,136,10,.06); }
+            .metodo-pago-card:focus-visible { outline: 3px solid rgba(196,136,10,.45); outline-offset: 2px; }
             .metodo-pago-card.selected {
                 border-color: var(--gold, #c4880a);
                 background: rgba(196,136,10,.1);
@@ -135,7 +133,7 @@
         <nav class="navbar navbar-expand-lg fixed-top">
             <div class="container">
                 <a class="navbar-brand logo-name" href="#"><i class="bi bi-hospital me-1"></i> Cl&#237;nica UPN</a>
-                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Abrir menú principal">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navMenu">
@@ -349,7 +347,7 @@
                     %>
                     <div class="col-md-4">
                         <div class="team-card">
-                            <img src="<%= med.get("avatar") %>" alt="<%= medNombre %>" class="team-avatar" style="object-fit:cover;">
+                            <img src="<%= request.getContextPath() %>/assets/medico-placeholder.svg" alt="Avatar del personal médico" class="team-avatar" style="object-fit:cover;" loading="lazy" decoding="async">
                             <h5 style="color:var(--navy);"><%= medNombre %></h5>
                             <span class="badge rounded-pill px-3 py-2" style="background:rgba(196,136,10,.12); color:var(--gold);"><%= medEspecialidad %></span>
                             <p class="text-muted small mt-3">Especialista certificado de Clínica UPN, disponible para tu atención.</p>
@@ -532,13 +530,13 @@
 
                                 <div class="row g-2 mb-2">
                                     <div class="col-6">
-                                        <label class="form-label small fw-semibold">Fecha</label>
+                                        <label class="form-label small fw-semibold" for="modalFecha">Fecha</label>
                                         <select class="form-select" name="fecha" id="modalFecha" required onchange="modalLlenarHoras()">
                                             <option value="">-- Primero elige médico --</option>
                                         </select>
                                     </div>
                                     <div class="col-6">
-                                        <label class="form-label small fw-semibold">Hora</label>
+                                        <label class="form-label small fw-semibold" for="modalHora">Hora</label>
                                         <select class="form-select" name="hora" id="modalHora" required>
                                             <option value="">-- Primero elige fecha --</option>
                                         </select>
@@ -554,24 +552,25 @@
                             <%-- PASO 2: METODO DE PAGO --%>
                             <div id="giPaso2" style="display:none;">
                                 <p class="text-muted small mb-3">Monto de la consulta: <strong>S/ <%= montoInvitado %></strong></p>
+                                <p class="small text-muted">Demostraci&oacute;n: no se realizan cargos bancarios reales.</p>
                                 <div class="row g-2">
                                     <div class="col-4">
-                                        <div class="metodo-pago-card" data-valor="Efectivo" onclick="giElegirMetodo(this)">
+                                        <button type="button" class="metodo-pago-card w-100" data-valor="Efectivo" aria-pressed="false" onclick="giElegirMetodo(this)">
                                             <i class="bi bi-cash-coin fs-4"></i>
                                             <div class="small mt-1">Efectivo</div>
-                                        </div>
+                                        </button>
                                     </div>
                                     <div class="col-4">
-                                        <div class="metodo-pago-card" data-valor="Tarjeta" onclick="giElegirMetodo(this)">
+                                        <button type="button" class="metodo-pago-card w-100" data-valor="Tarjeta" aria-pressed="false" onclick="giElegirMetodo(this)">
                                             <i class="bi bi-credit-card fs-4"></i>
                                             <div class="small mt-1">Tarjeta</div>
-                                        </div>
+                                        </button>
                                     </div>
                                     <div class="col-4">
-                                        <div class="metodo-pago-card" data-valor="Yape/Plin" onclick="giElegirMetodo(this)">
+                                        <button type="button" class="metodo-pago-card w-100" data-valor="Yape/Plin" aria-pressed="false" onclick="giElegirMetodo(this)">
                                             <i class="bi bi-phone fs-4"></i>
                                             <div class="small mt-1">Yape / Plin</div>
-                                        </div>
+                                        </button>
                                     </div>
                                 </div>
                                 <div class="form-text mt-2">Si eliges Efectivo, pagas al llegar a recepción.</div>
@@ -582,29 +581,29 @@
                                 <p class="text-muted small mb-2">Con estos datos creamos tu cuenta, para que luego puedas ingresar y gestionar tu cita.</p>
                                 <div class="row g-2 mb-2">
                                     <div class="col-6">
-                                        <label class="form-label small fw-semibold">Nombres</label>
-                                        <input type="text" class="form-control" name="nombres" maxlength="60" required>
+                                    <label class="form-label small fw-semibold" for="giNombres">Nombres</label>
+                                    <input type="text" class="form-control" id="giNombres" name="nombres" maxlength="60" autocomplete="given-name" required>
                                     </div>
                                     <div class="col-6">
-                                        <label class="form-label small fw-semibold">Apellidos</label>
-                                        <input type="text" class="form-control" name="apellidos" maxlength="60" required>
+                                    <label class="form-label small fw-semibold" for="giApellidos">Apellidos</label>
+                                    <input type="text" class="form-control" id="giApellidos" name="apellidos" maxlength="60" autocomplete="family-name" required>
                                     </div>
                                 </div>
 
                                 <div class="row g-2 mb-2">
                                     <div class="col-6">
                                         <label class="form-label small fw-semibold">DNI</label>
-                                        <input type="text" class="form-control" name="dni" maxlength="8" pattern="\d{8}" title="8 dígitos numéricos" required>
+                                        <input type="text" class="form-control" id="giDni" name="dni" maxlength="8" inputmode="numeric" autocomplete="off" pattern="\d{8}" title="8 dígitos numéricos" required>
                                     </div>
                                     <div class="col-6">
                                         <label class="form-label small fw-semibold">Teléfono</label>
-                                        <input type="text" class="form-control" name="telefono" maxlength="9" pattern="\d{9}" title="9 dígitos" required>
+                                        <input type="text" class="form-control" id="giTelefono" name="telefono" maxlength="9" inputmode="numeric" autocomplete="tel" pattern="\d{9}" title="9 dígitos" required>
                                     </div>
                                 </div>
 
                                 <div class="mb-1">
                                     <label class="form-label small fw-semibold">Correo (opcional)</label>
-                                    <input type="email" class="form-control" name="email" maxlength="100">
+                                    <input type="email" class="form-control" id="giEmail" name="email" maxlength="100" autocomplete="email">
                                 </div>
                             </div>
 
@@ -631,15 +630,16 @@
             // directo — primero pregunta si la persona ya tiene cuenta (para
             // mandarla a login en vez de crearle una duplicada sin querer).
             function abrirAgendarInvitado() {
-                var modalEl = document.getElementById('modalTienesCuenta');
-                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                if (typeof window.iniciarReservaInvitado === 'function') {
+                    window.iniciarReservaInvitado();
+                    return;
+                }
+                var launcher = document.getElementById('assistantLauncher');
+                if (launcher) launcher.click();
             }
 
             function continuarComoInvitado() {
-                var gate = bootstrap.Modal.getInstance(document.getElementById('modalTienesCuenta'));
-                if (gate) gate.hide();
-                giReiniciarWizard();
-                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalAgendarInvitado')).show();
+                abrirAgendarInvitado();
             }
 
             // ── Wizard de 3 pasos (médico/horario → pago → datos personales) ──
@@ -652,7 +652,7 @@
 
             function giReiniciarWizard() {
                 giPasoActual = 1;
-                document.querySelectorAll('#formAgendarInvitado .metodo-pago-card').forEach(function (c) { c.classList.remove('selected'); });
+                document.querySelectorAll('#formAgendarInvitado .metodo-pago-card').forEach(function (c) { c.classList.remove('selected'); c.setAttribute('aria-pressed', 'false'); });
                 document.getElementById('giMetodoPago').value = '';
                 giMostrarPaso();
             }
@@ -688,8 +688,9 @@
             }
 
             function giElegirMetodo(el) {
-                document.querySelectorAll('#formAgendarInvitado .metodo-pago-card').forEach(function (c) { c.classList.remove('selected'); });
+                document.querySelectorAll('#formAgendarInvitado .metodo-pago-card').forEach(function (c) { c.classList.remove('selected'); c.setAttribute('aria-pressed', 'false'); });
                 el.classList.add('selected');
+                el.setAttribute('aria-pressed', 'true');
                 document.getElementById('giMetodoPago').value = el.dataset.valor;
             }
 
@@ -706,6 +707,14 @@
 
                 const selFecha = document.getElementById('modalFecha');
                 selFecha.innerHTML = '';
+                if (!dias.length) {
+                    const sinHorario = document.createElement('option');
+                    sinHorario.value = '';
+                    sinHorario.textContent = 'Este profesional no tiene horarios publicados; elige otro.';
+                    selFecha.appendChild(sinHorario);
+                    document.getElementById('modalHora').innerHTML = '<option value="">No hay horarios disponibles</option>';
+                    return;
+                }
                 const hoy = new Date();
                 let agregadas = 0;
                 for (let i = 1; agregadas < 10 && i <= 60; i++) {
@@ -713,7 +722,7 @@
                     fecha.setDate(hoy.getDate() + i);
                     const jsDay = fecha.getDay();
                     const diaBD = jsDay === 0 ? 7 : jsDay;
-                    if (dias.length && !dias.includes(String(diaBD))) continue;
+                    if (!dias.includes(String(diaBD))) continue;
                     // toISOString() usa UTC: de noche (Peru es UTC-5) la fecha
                     // se corre al dia siguiente y no coincide con la etiqueta local.
                     const iso = fecha.getFullYear() + '-' + String(fecha.getMonth() + 1).padStart(2, '0')
@@ -728,6 +737,19 @@
                     const o = document.createElement('option');
                     o.value = ''; o.textContent = 'Sin fechas disponibles próximamente';
                     selFecha.appendChild(o);
+                }
+                const sugerencia = window.assistantSuggestedSlot;
+                if (sugerencia && String(sugerencia.id) === selMedico.value) {
+                    if (!Array.from(selFecha.options).some(function (o) { return o.value === sugerencia.date; })) {
+                        const partesFecha = sugerencia.date.split('-').map(Number);
+                        const fechaSugerida = new Date(partesFecha[0], partesFecha[1] - 1, partesFecha[2]);
+                        const diaSugerido = fechaSugerida.getDay() || 7;
+                        const extra = document.createElement('option');
+                        extra.value = sugerencia.date;
+                        extra.textContent = NOMBRES_DIA_INVITADO[diaSugerido] + ' ' + fechaSugerida.getDate() + ' ' + MESES_CORTO_INVITADO[fechaSugerida.getMonth()];
+                        selFecha.appendChild(extra);
+                    }
+                    selFecha.value = sugerencia.date;
                 }
                 modalLlenarHoras();
             }
@@ -754,7 +776,14 @@
                         })
                         .filter(function (b) { return b.dia === diaBD; });
 
-                const rangos = bloques.length ? bloques : [{hi: '07:00', hf: '20:00'}];
+                const rangos = bloques;
+                if (!rangos.length) {
+                    const sinHorario = document.createElement('option');
+                    sinHorario.value = '';
+                    sinHorario.textContent = 'No hay horario publicado para esta fecha.';
+                    selHora.appendChild(sinHorario);
+                    return;
+                }
                 rangos.forEach(function (r) {
                     let partesHi = r.hi.split(':').map(Number), h = partesHi[0], m = partesHi[1];
                     const partesHf = r.hf.split(':').map(Number), hFin = partesHf[0], mFin = partesHf[1];
@@ -774,9 +803,13 @@
 
                 // Marcar en rojo las horas que el medico ya tiene ocupadas
                 // ese dia (cada cita reserva 1 hora).
-                fetch('${pageContext.request.contextPath}/horasOcupadas?idPersonalMedico=' + selMedico.value + '&fecha=' + fechaVal)
-                    .then(function (r) { return r.json(); })
+                const idMedicoConsulta = selMedico.value;
+                const numeroConsulta = ++giDisponibilidadRequest;
+                Array.from(selHora.options).forEach(function (o) { if (o.value) o.disabled = true; });
+                return fetch('${pageContext.request.contextPath}/horasOcupadas?idPersonalMedico=' + encodeURIComponent(idMedicoConsulta) + '&fecha=' + encodeURIComponent(fechaVal))
+                    .then(function (r) { if (!r.ok) throw new Error('No se pudo consultar disponibilidad.'); return r.json(); })
                     .then(function (datos) {
+                        if (numeroConsulta !== giDisponibilidadRequest || selMedico.value !== idMedicoConsulta || document.getElementById('modalFecha').value !== fechaVal) return;
                         function aMinutos(hhmm) {
                             const partes = hhmm.split(':').map(Number);
                             return partes[0] * 60 + partes[1];
@@ -788,16 +821,36 @@
                             const bloqueada = (datos.bloqueadas || []).some(function (b) {
                                 return minOpt >= aMinutos(b.hi) && minOpt < aMinutos(b.hf);
                             });
+                            o.disabled = ocupada || bloqueada;
                             if (ocupada || bloqueada) {
-                                o.disabled = true;
                                 o.style.color = '#dc3545';
                                 o.textContent = o.value + (bloqueada ? ' — Bloqueado' : ' — Ocupado');
                             }
                         });
+                        const sugerencia = window.assistantSuggestedSlot;
+                        if (sugerencia && String(sugerencia.id) === selMedico.value && sugerencia.date === fechaVal) {
+                            const horaSugerida = Array.from(selHora.options).find(function (o) { return o.value === sugerencia.time && !o.disabled; });
+                            if (horaSugerida) selHora.value = sugerencia.time;
+                            window.assistantSuggestedSlot = null;
+                        }
                     })
-                    .catch(function () {});
+                    .catch(function () {
+                        if (numeroConsulta === giDisponibilidadRequest && selMedico.value === idMedicoConsulta && document.getElementById('modalFecha').value === fechaVal) {
+                            selHora.innerHTML = '<option value="">No se pudo verificar la disponibilidad. Vuelve a elegir la fecha.</option>';
+                        }
+                        return null;
+                    });
             }
+            let giDisponibilidadRequest = 0;
+
+            document.getElementById('formAgendarInvitado').addEventListener('submit', function () {
+                const boton = document.getElementById('giBtnConfirmar');
+                if (boton.disabled) return;
+                boton.disabled = true;
+                boton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Enviando solicitud…';
+            });
         </script>
 
+        <%@include file="asistente.jsp"%>
     </body>
 </html>

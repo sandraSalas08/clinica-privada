@@ -1,6 +1,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="java.util.List"%>
 <%@page import="java.util.Map"%>
+<%@page import="pe.edu.util.Html"%>
 
 <%@ include file="/personalMedico/security.jsp" %>
 
@@ -78,13 +79,13 @@
                                 %>
                                 <tr>
                                     <td><small class="text-muted"><%= n.get("fecha") %></small></td>
-                                    <td class="fw-semibold"><%= n.get("nombreSupervisor") %></td>
+                                    <td class="fw-semibold"><%= Html.escape(n.get("nombreSupervisor") != null ? n.get("nombreSupervisor").toString() : "") %></td>
                                     <td>
                                         <div class="calif-chip" style="background:rgba(0,0,0,.06); color:<%= color %>; display:inline-block; padding:2px 12px; border-radius:999px; font-weight:600;">
                                             <%= cal %>
                                         </div>
                                     </td>
-                                    <td><small><%= n.get("observaciones") %></small></td>
+                                    <td><small><%= Html.escape(n.get("observaciones") != null ? n.get("observaciones").toString() : "") %></small></td>
                                 </tr>
                                 <% } %>
                             </tbody>
@@ -111,7 +112,7 @@
             document.addEventListener('DOMContentLoaded', function () {
                 if (document.getElementById('tablaMisNotas')) {
                     new DataTable('#tablaMisNotas', {
-                        language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'},
+                        language: window.CLINICA_DT_ES,
                         order: [[0, 'desc']]
                     });
                 }

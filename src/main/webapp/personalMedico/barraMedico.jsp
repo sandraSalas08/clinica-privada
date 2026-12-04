@@ -19,8 +19,8 @@
         } catch (Exception e) { e.printStackTrace(); }
     }
 %>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/sidebarCompact.css?v=2">
-<script src="${pageContext.request.contextPath}/js/sidebarToggle.js?v=2"></script>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/sidebarCompact.css?v=4">
+<script src="${pageContext.request.contextPath}/js/sidebarToggle.js?v=4"></script>
 
 <div class="sidebar">
     <div class="sidebar-header">
@@ -105,3 +105,5 @@
     <a href="<%=ctx%>/personalMedico/perfil" class="mt-5"><i class="bi bi-person-circle me-2"></i><span class="link-text">Mi Perfil</span></a>
     <a href="<%=ctx%>/LogoutServlet" class="text-danger mt-2"><i class="bi bi-box-arrow-right me-2"></i><span class="link-text">Cerrar Sesi&#243;n</span></a>
 </div>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/asistente.css?v=6">
+<%@ include file="../asistente.jsp" %>

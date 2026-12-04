@@ -22,8 +22,8 @@
         e.printStackTrace();
     }
 %>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/sidebarCompact.css?v=2">
-<script src="${pageContext.request.contextPath}/js/sidebarToggle.js?v=2"></script>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/sidebarCompact.css?v=4">
+<script src="${pageContext.request.contextPath}/js/sidebarToggle.js?v=4"></script>
 
 <div class="sidebar">
     <div class="sidebar-header">
@@ -77,8 +77,8 @@
     </a>
     <% } %>
     <div class="sidebar-section-label"><span class="link-text">Principal</span></div>
-    <a href="<%=ctx%>/<%= esFarmaceutico ? "farmaceutico/home" : esRecepcionista ? "recepcionista/home" : "admin/homeAdmin" %>"
-       class="<%= (uri.equals(ctx + "/admin/homeAdmin") || uri.equals(ctx + "/farmaceutico/home") || uri.equals(ctx + "/recepcionista/home")) ? "active" : ""%>">
+    <a href="<%=ctx%>/<%= esFarmaceutico ? "farmaceutico/home" : esRecepcionista ? "recepcionista/home" : "admin/dashboard" %>"
+       class="<%= (uri.equals(ctx + "/admin/homeAdmin") || uri.equals(ctx + "/admin/dashboard") || uri.equals(ctx + "/farmaceutico/home") || uri.equals(ctx + "/recepcionista/home")) ? "active" : ""%>">
         <i class="bi bi-house-door me-2"></i><span class="link-text">Panel Principal</span>
     </a>
     <% if (esAdmin) { %>
@@ -87,15 +87,13 @@
         <% if (sidebarTotalPendientes > 0) { %><span class="badge rounded-pill" style="background:rgba(255,255,255,.15);"><%= sidebarTotalPendientes %></span><% } %>
     </a>
 
+    <a href="<%=ctx%>/admin/atencion-en-vivo" class="d-flex justify-content-between align-items-center <%= uri.endsWith("/atencion-en-vivo") ? "active" : ""%>"><span><i class="bi bi-headset me-2"></i><span class="link-text">Atencion en vivo</span></span><span id="soportePendientesBadge" class="badge rounded-pill" hidden>0</span></a>
     <div class="sidebar-section-label"><span class="link-text">Gesti&#243;n</span></div>
     <a href="<%=ctx%>/admin/usuarios" class="<%= uri.equals(ctx + "/admin/usuarios") ? "active" : ""%>">
         <i class="bi bi-people me-2"></i><span class="link-text">Usuarios</span>
     </a>
 
     <div class="sidebar-section-label"><span class="link-text">Reportes</span></div>
-    <a href="<%=ctx%>/admin/dashboard" class="<%= uri.equals(ctx + "/admin/dashboard") ? "active" : ""%>">
-        <i class="bi bi-speedometer2 me-2"></i><span class="link-text">Dashboard</span>
-    </a>
     <a href="<%=ctx%>/admin/historiaClinica" class="<%= uri.equals(ctx + "/admin/historiaClinica") ? "active" : ""%>">
         <i class="bi bi-folder2-open me-2"></i><span class="link-text">Historia Cl&#237;nica</span>
     </a>
@@ -147,3 +145,8 @@
     </a>
     <a href="<%=ctx%>/LogoutServlet" class="text-danger mt-2"><i class="bi bi-box-arrow-right me-2"></i><span class="link-text">Cerrar Sesi&#243;n</span></a>
 </div>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/asistente.css?v=6">
+<script src="/js/soporte-badge.js" defer></script>
+<%@ include file="../asistente.jsp" %>
+
+

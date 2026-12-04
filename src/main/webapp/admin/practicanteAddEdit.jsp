@@ -84,15 +84,15 @@
                         <% } else if ("dni_duplicado".equals(msg)) { %>
                         <div class="alert alert-warning alert-dismissible fade show rounded-3">
                             <i class="bi bi-exclamation-triangle me-2"></i>
-                            Ese DNI ya está registrado a nombre de: <strong><%= request.getParameter("dniOwner") %></strong>
+                            Ese DNI ya está registrado a nombre de: <strong><%= pe.edu.util.Html.escape(request.getParameter("dniOwner")) %></strong>
                             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                         </div>
                         <% }%>
 
-                        <div class="card p-4">
-                            <form action="<%=request.getContextPath()%>/admin/gestionMedicos"
+                        <% if (request.getAttribute("editError") != null) { %><div class="alert alert-danger" role="alert"><%= pe.edu.util.Html.escape((String) request.getAttribute("editError")) %></div><% } %><div class="card p-4">
+                            <form data-edit-form action="<%=request.getContextPath()%>/admin/gestionMedicos"
                                   method="post" novalidate onsubmit="return validarHorarios(this);">
-                                <input type="hidden" name="action" value="<%= editando ? "actualizar" : "insertar"%>">
+                                <input type="hidden" name="horarioIncluido" value="1"><input type="hidden" name="action" value="<%= editando ? "actualizar" : "insertar"%>">
                                 <input type="hidden" name="tipo" value="PRACTICANTE">
                                 <% if (editando) {%>
                                 <input type="hidden" name="idPersonalMedico" value="<%= practicante.getIdPersonalMedico()%>">
@@ -110,7 +110,7 @@
                                         <label class="form-label fw-semibold small">Nombre completo *</label>
                                         <input type="text" name="nombre" class="form-control" required
                                                placeholder="Juan Pérez"
-                                               value="<%= practicante != null ? practicante.getNombre() : ""%>">
+                                               value="<%= pe.edu.util.EditForm.value(request, "nombre", practicante != null ? practicante.getNombre() : "")%>">
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label fw-semibold small">DNI *</label>
@@ -119,13 +119,13 @@
                                                title="El DNI debe tener 8 d&#237;gitos"
                                                placeholder="12345678"
                                                oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                                               value="<%= practicante != null ? practicante.getDni() : ""%>">
+                                               value="<%= pe.edu.util.EditForm.value(request, "dni", practicante != null ? practicante.getDni() : "")%>">
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label fw-semibold small">Email *</label>
                                         <input type="email" name="email" class="form-control" required
                                                placeholder="practicante@clinicaupn.pe"
-                                               value="<%= practicante != null ? practicante.getEmail() : ""%>">
+                                               value="<%= pe.edu.util.EditForm.value(request, "email", practicante != null ? practicante.getEmail() : "")%>">
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label fw-semibold small">
@@ -158,6 +158,7 @@
                                                     for (Map.Entry<Integer, String> e : listaEspecialidades.entrySet()) {
                                                         boolean sel = practicante != null
                                                                 && practicante.getIdEspecialidad() == e.getKey();
+                                                        if (request.getAttribute("editError") != null && request.getParameter("idEspecialidad") != null) sel = String.valueOf(e.getKey()).equals(request.getParameter("idEspecialidad"));
                                             %>
                                             <option value="<%= e.getKey()%>" <%= sel ? "selected" : ""%>>
                                                 <%= e.getValue()%>
@@ -176,7 +177,7 @@
                                         </label>
                                         <input type="text" name="codigoUniversitario" class="form-control" required
                                                placeholder="n00000007"
-                                               value="<%= practicante != null ? practicante.getCodigoUniversitario() : ""%>">
+                                               value="<%= pe.edu.util.EditForm.value(request, "codigoUniversitario", practicante != null ? practicante.getCodigoUniversitario() : "")%>">
                                     </div>
                                 </div>
 
@@ -200,6 +201,11 @@
                                         boolean diaActivo = editando ? (dActual != null) : (i < 5);
                                         String hInicio = dActual != null ? String.valueOf(dActual.get("horaInicio")) : "08:00";
                                         String hFin    = dActual != null ? String.valueOf(dActual.get("horaFin"))    : "16:00";
+                                        if (request.getAttribute("editError") != null && "1".equals(request.getParameter("horarioIncluido"))) {
+                                            diaActivo = request.getParameter("activo_" + diasCodigo[i]) != null;
+                                            hInicio = pe.edu.util.EditForm.parameter(request, "horaInicio_" + diasCodigo[i], hInicio);
+                                            hFin = pe.edu.util.EditForm.parameter(request, "horaFin_" + diasCodigo[i], hFin);
+                                        }
                                         if (hInicio.length() > 5) hInicio = hInicio.substring(0,5);
                                         if (hFin.length() > 5) hFin = hFin.substring(0,5);
                                 %>
@@ -216,12 +222,12 @@
                                     <div class="col-md-4">
                                         <label class="form-label small text-muted mb-0">Hora inicio</label>
                                         <select name="horaInicio_<%= diasCodigo[i] %>" class="form-select select-hora-inicio"
-                                                data-dia="<%= diasCodigo[i] %>" data-valor="<%= hInicio %>"></select>
+                                                data-dia="<%= diasCodigo[i] %>" data-valor="<%= pe.edu.util.Html.escape(hInicio) %>"></select>
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label small text-muted mb-0">Hora fin</label>
                                         <select name="horaFin_<%= diasCodigo[i] %>" class="form-select select-hora-fin"
-                                                data-dia="<%= diasCodigo[i] %>" data-valor="<%= hFin %>"></select>
+                                                data-dia="<%= diasCodigo[i] %>" data-valor="<%= pe.edu.util.Html.escape(hFin) %>"></select>
                                     </div>
                                 </div>
                                 <% } %>
@@ -378,5 +384,5 @@
                 icon.classList.toggle('bi-eye-slash', !visible);
             }
         </script>
-    </body>
+    <script src="<%=request.getContextPath()%>/js/edit-form-guard.js?v=1"></script></body>
 </html>

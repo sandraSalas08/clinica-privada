@@ -1,6 +1,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="pe.edu.clases.PersonalMedico"%>
 <%@page import="java.util.List"%>
+<%@page import="pe.edu.util.Html"%>
 
 <%@ include file="/admin/security.jsp" %>
 
@@ -39,6 +40,15 @@
 
             <div class="container pb-5">
 
+                <% String formError = (String) request.getAttribute("formError");
+                   boolean conservarFormulario = formError != null;
+                   String idPracticanteEnviado = request.getParameter("idPracticante");
+                   String calificacionEnviada = request.getParameter("calificacion");
+                   String observacionesEnviadas = request.getParameter("observaciones");
+                   if (formError != null) { %>
+                <div class="alert alert-warning" role="alert"><i class="bi bi-exclamation-circle me-2"></i><%= Html.escape(formError) %></div>
+                <% } %>
+
                 <% if ("ok".equals(msg)) { %>
                 <div class="alert alert-success alert-dismissible fade show"><i class="bi bi-check-circle me-2"></i>Evaluación registrada exitosamente.<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
                     <% } else if ("sin_asignacion".equals(msg)) { %>
@@ -53,7 +63,7 @@
                     <div class="col-md-4">
                         <div class="card p-4 h-100">
                             <h5 class="logo-name mb-4">Nueva Evaluación</h5>
-                            <form action="<%=request.getContextPath()%>/admin/seguimiento" method="post">
+                            <form action="<%=request.getContextPath()%>/admin/seguimiento" method="post" data-edit-form>
                                 <input type="hidden" name="action" value="registrar">
 
                                 <%
@@ -70,8 +80,8 @@
                                                     String sup = supervisorPorPracticante != null
                                                             ? supervisorPorPracticante.get(p.getIdPersonalMedico()) : null;
                                         %>
-                                        <option value="<%= p.getIdPersonalMedico()%>" data-supervisor="<%= sup != null ? sup : ""%>">
-                                            <%= p.getNombre() != null ? p.getNombre() : "-"%> (<%= p.getEspecialidad() != null ? p.getEspecialidad() : "General"%>)
+                                        <option value="<%= p.getIdPersonalMedico()%>" data-supervisor="<%= Html.escape(sup)%>" <%= conservarFormulario && String.valueOf(p.getIdPersonalMedico()).equals(idPracticanteEnviado) ? "selected" : "" %>>
+                                            <%= Html.escape(p.getNombre() != null ? p.getNombre() : "-")%> (<%= Html.escape(p.getEspecialidad() != null ? p.getEspecialidad() : "General")%>)
                                         </option>
                                         <% }
                                             } %>
@@ -82,14 +92,14 @@
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold small">Calificación (1–20)</label>
                                     <input type="number" name="calificacion" id="inputCalificacion" class="form-control rounded-3"
-                                           min="1" max="20" placeholder="Ej: 16" required>
+                                           min="1" max="20" placeholder="Ej: 16" required value="<%= conservarFormulario ? Html.escape(calificacionEnviada) : "" %>">
                                     <div class="form-text">Escala vigesimal peruana</div>
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold small">Observaciones</label>
                                     <textarea name="observaciones" id="inputObservaciones" class="form-control rounded-3" rows="4"
-                                              placeholder="Comentarios sobre el desempeño del practicante..." required></textarea>
+                                              placeholder="Comentarios sobre el desempeño del practicante..." required><%= conservarFormulario ? Html.escape(observacionesEnviadas) : "" %></textarea>
                                 </div>
 
                                 <button type="submit" class="btn btn-gold w-100">
@@ -126,10 +136,10 @@
                                         %>
                                         <tr>
                                             <td>
-                                                <div class="fw-semibold"><%= s.get("nombrePracticante")%></div>
-                                                <small class="text-muted badge bg-light text-dark"><%= s.get("especialidadPracticante") != null ? s.get("especialidadPracticante") : "-"%></small>
+                                                <div class="fw-semibold"><%= Html.escape(s.get("nombrePracticante") != null ? s.get("nombrePracticante").toString() : "")%></div>
+                                                <small class="text-muted badge bg-light text-dark"><%= Html.escape(s.get("especialidadPracticante") != null ? s.get("especialidadPracticante").toString() : "-")%></small>
                                             </td>
-                                            <td><%= s.get("nombreSupervisor")%></td>
+                                            <td><%= Html.escape(s.get("nombreSupervisor") != null ? s.get("nombreSupervisor").toString() : "")%></td>
                                             <td>
                                                 <div class="calif-badge" style="background:rgba(0,0,0,.06); color:<%= colorCalif%>;">
                                                     <%= calif%>
@@ -138,8 +148,8 @@
                                             <td><small><%= s.get("fecha")%></small></td>
                                             <td>
                                                 <small class="text-muted" style="max-width:200px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
-                                                       title="<%= s.get("observaciones")%>">
-                                                    <%= s.get("observaciones")%>
+                                                       title="<%= Html.escape(s.get("observaciones") != null ? s.get("observaciones").toString() : "")%>">
+                                                    <%= Html.escape(s.get("observaciones") != null ? s.get("observaciones").toString() : "")%>
                                                 </small>
                                             </td>
                                         </tr>
@@ -147,12 +157,7 @@
                                             }
                                         } else {
                                         %>
-                                        <tr>
-                                            <td colspan="5" class="text-center py-5 text-muted">
-                                                <i class="bi bi-clipboard-x fs-2 d-block mb-2"></i>
-                                                No hay evaluaciones registradas aún.
-                                            </td>
-                                        </tr>
+                                        
                                         <% } %>
                                     </tbody>
                                 </table>
@@ -172,8 +177,8 @@
                                                 <i class="bi bi-person-badge" style="color:#c4880a;"></i>
                                             </div>
                                             <div>
-                                                <div class="fw-semibold small" style="color:#0d1f3c;"><%= p.getNombre() != null ? p.getNombre() : "-"%></div>
-                                                <small class="text-muted"><%= p.getEspecialidad() != null ? p.getEspecialidad() : "-"%> · <%= p.getCodigoUniversitario() != null ? p.getCodigoUniversitario() : "-"%></small>
+                                                <div class="fw-semibold small" style="color:#0d1f3c;"><%= Html.escape(p.getNombre() != null ? p.getNombre() : "-")%></div>
+                                                <small class="text-muted"><%= Html.escape(p.getEspecialidad() != null ? p.getEspecialidad() : "-")%> · <%= Html.escape(p.getCodigoUniversitario() != null ? p.getCodigoUniversitario() : "-")%></small>
                                             </div>
                                         </div>
                                     </div>
@@ -196,10 +201,11 @@
         <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
 
         <script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
+        <script src="<%=request.getContextPath()%>/js/edit-form-guard.js"></script>
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 let table = new DataTable('#tablaSeguimiento', {
-                    language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'}
+                    language: window.CLINICA_DT_ES
                 });
             });
             const OBSERVACIONES_PRUEBA = [

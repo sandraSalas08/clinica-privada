@@ -108,6 +108,23 @@ public class MedicamentoDAO {
         }
     }
 
+    /** Optimistic check on the editable fields, without adding schema columns. */
+    public boolean actualizarSiNoCambio(Medicamento original, String nombre, String descripcion, double precio)
+            throws SQLException {
+        String sql = "UPDATE medicamento SET nombre=?, descripcion=?, precio=? WHERE idMedicamento=? "
+                + "AND activo=1 AND nombre <=> ? AND descripcion <=> ? AND precio=?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, nombre);
+            ps.setString(2, descripcion);
+            ps.setDouble(3, precio);
+            ps.setInt(4, original.getIdMedicamento());
+            ps.setString(5, original.getNombre());
+            ps.setString(6, original.getDescripcion());
+            ps.setDouble(7, original.getPrecio());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     public Medicamento buscarPorId(int id) throws SQLException {
         String call = "{CALL sp_BuscarMedicamentoPorId(?)}";
         try (CallableStatement cs = con.prepareCall(call)) {

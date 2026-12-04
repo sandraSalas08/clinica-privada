@@ -17,6 +17,11 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.Locale;
 
 /**
  *
@@ -36,8 +41,9 @@ public class LoginServlet extends HttpServlet {
             = new java.util.concurrent.ConcurrentHashMap<>();
 
     private static class IntentoLogin {
-        int fallos = 0;
-        long bloqueadoHasta = 0;
+        volatile int fallos = 0;
+        volatile long bloqueadoHasta = 0;
+        volatile long ultimoIntento = System.currentTimeMillis();
     }
 
     @Override
@@ -79,7 +85,13 @@ public class LoginServlet extends HttpServlet {
             return;
         }
  
-        String loginKey = login.trim().toLowerCase();
+        String loginKey = claveIntento(login);
+        limpiarIntentosAntiguos();
+        if (intentosFallidos.size() >= 20000 && !intentosFallidos.containsKey(loginKey)) {
+            request.setAttribute("error", "Servicio de acceso temporalmente ocupado. Intenta más tarde.");
+            request.getRequestDispatcher("/login.jsp").forward(request, response);
+            return;
+        }
         IntentoLogin intento = intentosFallidos.get(loginKey);
         if (intento != null && intento.bloqueadoHasta > System.currentTimeMillis()) {
             long minutosRestantes = (intento.bloqueadoHasta - System.currentTimeMillis()) / 60000 + 1;
@@ -104,6 +116,7 @@ public class LoginServlet extends HttpServlet {
                 IntentoLogin i = intentosFallidos.computeIfAbsent(loginKey, k -> new IntentoLogin());
                 synchronized (i) {
                     i.fallos++;
+                    i.ultimoIntento = System.currentTimeMillis();
                     if (i.fallos >= MAX_INTENTOS) {
                         i.bloqueadoHasta = System.currentTimeMillis() + BLOQUEO_MS;
                         i.fallos = 0;
@@ -117,15 +130,12 @@ public class LoginServlet extends HttpServlet {
             // Login correcto: limpiar contador de intentos fallidos
             intentosFallidos.remove(loginKey);
 
-            // ── Crear sesión segura ──────────────────────────────────────
-            // Invalidar sesión anterior si existe (previene session fixation)
-            HttpSession sesionAnterior = request.getSession(false);
-            if (sesionAnterior != null) sesionAnterior.invalidate();
- 
-            HttpSession session = request.getSession(true);
-            session.setMaxInactiveInterval(SESSION_TIMEOUT_SEGUNDOS);
- 
             String rol = dao.obtenerRol(u.getIdUsuario());
+            if (rol == null || rol.isBlank()) {
+                request.setAttribute("error", "Usuario o contraseña incorrectos.");
+                request.getRequestDispatcher("/login.jsp").forward(request, response);
+                return;
+            }
 
             // La pestaña "Soy Paciente"/"Soy Personal" no es solo cosmética:
             // si el rol real no corresponde a lo seleccionado, se rechaza.
@@ -142,21 +152,37 @@ public class LoginServlet extends HttpServlet {
                 return;
             }
 
+            // Confirmar que la cuenta tenga un perfil funcional antes de
+            // crear sesión. Un rol válido sin su fila de paciente/profesional
+            // debe fallar cerrado y no obtener acceso parcial.
+            int idPaciente = "PACIENTE".equals(rol)
+                    ? dao.obtenerIdPacientePorUsuario(u.getIdUsuario()) : 0;
+            int idPersonalMedico = ("MEDICO".equals(rol) || "PRACTICANTE".equals(rol))
+                    ? dao.obtenerIdPersonalMedicoPorUsuario(u.getIdUsuario()) : 0;
+            if (("PACIENTE".equals(rol) && idPaciente <= 0)
+                    || (("MEDICO".equals(rol) || "PRACTICANTE".equals(rol)) && idPersonalMedico <= 0)) {
+                request.setAttribute("error", "La cuenta no tiene un perfil activo. Contacta con administración.");
+                request.getRequestDispatcher("/login.jsp").forward(request, response);
+                return;
+            }
+
+            // Solo se crea una nueva sesión después de validar credenciales y rol.
+            // Así un intento con rol de pestaña incorrecto no deja una sesión
+            // autenticada parcialmente y se evita reutilizar el ID anterior.
+            HttpSession sesionAnterior = request.getSession(false);
+            if (sesionAnterior != null) sesionAnterior.invalidate();
+            HttpSession session = request.getSession(true);
+            session.setMaxInactiveInterval(SESSION_TIMEOUT_SEGUNDOS);
+
             // Atributos comunes
             session.setAttribute("usuario",       u);
             session.setAttribute("rol",           rol);
             session.setAttribute("nombreUsuario", u.getNombre());
+            session.setAttribute("emailPaciente", u.getEmail());
             session.setAttribute("idUsuario",     u.getIdUsuario());
  
             // Atributos específicos por rol
-            int idPaciente       = 0;
-            int idPersonalMedico = 0;
- 
-            if ("PACIENTE".equals(rol)) {
-                idPaciente = dao.obtenerIdPacientePorUsuario(u.getIdUsuario());
-            }
             if ("MEDICO".equals(rol) || "PRACTICANTE".equals(rol)) {
-                idPersonalMedico = dao.obtenerIdPersonalMedicoPorUsuario(u.getIdUsuario());
                 // Antes esto se cargaba de forma perezosa (y de forma
                 // inconsistente) en un par de servlets sueltos del panel
                 // medico. Fijarlo aqui, una sola vez, evita que el orden en
@@ -175,6 +201,24 @@ public class LoginServlet extends HttpServlet {
             request.setAttribute("error", "Ocurrió un error interno. Intente nuevamente.");
             request.getRequestDispatcher("/login.jsp").forward(request, response);
         }
+    }
+
+    private static String claveIntento(String login) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(login.trim().toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("SHA-256 no disponible", impossible);
+        }
+    }
+
+    private static void limpiarIntentosAntiguos() {
+        if (intentosFallidos.size() < 10000) return;
+        long ahora = System.currentTimeMillis();
+        long limite = ahora - 15 * 60 * 1000L;
+        intentosFallidos.entrySet().removeIf(entry -> entry.getValue().ultimoIntento < limite
+                && entry.getValue().bloqueadoHasta < ahora);
     }
     //Helper de redirección
     private void redirigirPorRol(String rol,

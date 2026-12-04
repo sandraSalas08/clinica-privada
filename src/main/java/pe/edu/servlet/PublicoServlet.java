@@ -5,6 +5,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import pe.edu.clases.Cita;
 import pe.edu.clases.Paciente;
 import pe.edu.conexion.Conexion;
@@ -17,7 +18,11 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
+import java.security.SecureRandom;
+import java.util.Base64;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -37,7 +42,7 @@ import java.util.regex.Pattern;
  * NOTA IMPORTANTE (avisar Clean & Build): este es un servlet NUEVO, requiere
  * Clean & Build + Run completo del proyecto para que NetBeans lo registre.
  */
-@WebServlet(name = "PublicoServlet", urlPatterns = {"/publico/agendar"})
+@WebServlet(name = "PublicoServlet", urlPatterns = {"/publico/agendar", "/publico/registro-chat"})
 public class PublicoServlet extends HttpServlet {
 
     private static final Pattern DNI_RGX      = Pattern.compile("\\d{8}");
@@ -46,7 +51,7 @@ public class PublicoServlet extends HttpServlet {
     private static final Pattern EMAIL_RGX    = Pattern.compile("[^\\s@]+@[^\\s@]+\\.[^\\s@]+");
 
     // Contraseña temporal para las cuentas creadas desde el flujo de invitado.
-    private static final String PASSWORD_INVITADO = "123456";
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -57,6 +62,12 @@ public class PublicoServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+
+        if (request.getServletPath().endsWith("/registro-chat")) {
+            crearCuentaConversacional(request, response);
+            return;
+        }
+        if ("1".equals(request.getParameter("assistantFlow")) && !validarSolicitudAsistente(request, response)) return;
 
         String idMedicoStr = trim(request.getParameter("idPersonalMedico"));
         String fechaStr     = trim(request.getParameter("fecha"));
@@ -69,7 +80,7 @@ public class PublicoServlet extends HttpServlet {
         String telefono       = trim(request.getParameter("telefono"));
         String email           = trim(request.getParameter("email"));
 
-        if (!java.util.Set.of("Efectivo", "Tarjeta", "Yape/Plin").contains(metodoPago)) {
+        if (metodoPago == null || !Set.of("Efectivo", "Tarjeta", "Yape/Plin").contains(metodoPago)) {
             mostrarError(request, response, "Elige cómo vas a pagar tu consulta.");
             return;
         }
@@ -117,7 +128,7 @@ public class PublicoServlet extends HttpServlet {
             mostrarError(request, response, "La fecha ingresada no es válida.");
             return;
         }
-        if (fecha.isBefore(LocalDate.now())) {
+        if (fecha.isBefore(LocalDate.now(ZoneId.of("America/Lima")))) {
             mostrarError(request, response, "La fecha no puede ser anterior a hoy.");
             return;
         }
@@ -150,7 +161,12 @@ public class PublicoServlet extends HttpServlet {
             // ¿El DNI ya pertenece a un paciente registrado? (mismo patrón que
             // existeEnUsuario en GenerarDatosPruebaServlet, pero acotado a paciente).
             int idPaciente = buscarIdPacientePorDni(con, dni);
-            boolean nuevoPaciente = idPaciente <= 0;
+            if (idPaciente > 0) {
+                mostrarError(request, response,
+                        "Ese DNI ya está asociado a una cuenta. Inicia sesión para reservar desde tu perfil; no se creó ninguna cita.");
+                return;
+            }
+            boolean nuevoPaciente = true;
             String passwordGenerada = null;
 
             if (nuevoPaciente) {
@@ -164,7 +180,7 @@ public class PublicoServlet extends HttpServlet {
                 // flujo (pedido explicito del usuario). El invitado la ve en
                 // la pantalla de confirmacion junto a su DNI, y se le
                 // recomienda cambiarla apenas ingrese.
-                passwordGenerada = PASSWORD_INVITADO;
+                passwordGenerada = generarPasswordTemporal();
 
                 PacienteDAO pacienteDAO = new PacienteDAO(con);
                 try {
@@ -183,6 +199,12 @@ public class PublicoServlet extends HttpServlet {
                 }
             }
 
+            // La cita, sus extras y el estado del pago se escriben como una
+            // sola unidad. El alta de paciente, si hizo falta, ya terminó
+            // antes de abrir esta transacción.
+            con.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+            con.setAutoCommit(false);
+
             Cita c = new Cita();
             c.setIdPaciente(idPaciente);
             c.setIdPersonalMedico(idPersonalMedico);
@@ -191,6 +213,7 @@ public class PublicoServlet extends HttpServlet {
 
             String resultadoAgendar = citaDAO.agendarCita(c);
             if (!"OK".equals(resultadoAgendar)) {
+                con.rollback();
                 String motivoTexto = resultadoAgendar != null && resultadoAgendar.contains("bloqueado")
                         ? "el médico bloqueó ese horario"
                         : resultadoAgendar != null && resultadoAgendar.contains("disponibilidad")
@@ -209,7 +232,22 @@ public class PublicoServlet extends HttpServlet {
             double monto = Double.parseDouble(
                     new pe.edu.dao.ConfiguracionDAO(con).obtener("montoConsultaPresencial", "50.00"));
             citaDAO.actualizarExtras(idCita, "Presencial", null, monto);
-            citaDAO.confirmarPago(idCita, "Efectivo".equals(metodoPago) ? "Efectivo-Pendiente" : metodoPago);
+            if (!citaDAO.confirmarPago(idCita, "Efectivo".equals(metodoPago) ? "Efectivo-Pendiente" : metodoPago)) {
+                con.rollback();
+                throw new SQLException("No se pudo registrar el estado del pago");
+            }
+            con.commit();
+
+            if ("1".equals(request.getParameter("assistantFlow"))) {
+                response.setCharacterEncoding("UTF-8");
+                response.setContentType("application/json;charset=UTF-8");
+                response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+                String reply = "La cita quedó registrada con " + obtenerNombreMedico(con, idPersonalMedico)
+                        + " para " + fecha + " a las " + horaStr + ". También se creó tu cuenta de paciente; inicia sesión con tu DNI y cambia la clave temporal.";
+                response.getWriter().write("{\"ok\":true,\"reply\":\"" + jsonEscape(reply)
+                        + "\",\"temporaryPassword\":\"" + jsonEscape(passwordGenerada) + "\"}");
+                return;
+            }
 
             request.setAttribute("idCita", idCita);
             request.setAttribute("nombrePaciente", nombreCompleto);
@@ -233,8 +271,90 @@ public class PublicoServlet extends HttpServlet {
 
     private void mostrarError(HttpServletRequest request, HttpServletResponse response, String mensaje)
             throws ServletException, IOException {
+        if ("1".equals(request.getParameter("assistantFlow"))) {
+            responderJson(response, HttpServletResponse.SC_BAD_REQUEST, mensaje);
+            return;
+        }
         request.setAttribute("guestError", mensaje);
         request.getRequestDispatcher("/index.jsp").forward(request, response);
+    }
+
+    private boolean validarSolicitudAsistente(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        HttpSession session = request.getSession(false);
+        String expected = session == null ? null : (String) session.getAttribute("assistantCsrf");
+        if (session == null || expected == null || !expected.equals(request.getParameter("csrf"))) {
+            responderJson(response, HttpServletResponse.SC_FORBIDDEN, "La sesión del asistente venció. Recarga la página e inténtalo de nuevo.");
+            return false;
+        }
+        if (session.getAttribute("rol") != null) {
+            responderJson(response, HttpServletResponse.SC_FORBIDDEN, "Para una operación de invitado, usa el flujo de reserva de tu cuenta.");
+            return false;
+        }
+        return true;
+    }
+
+    private void crearCuentaConversacional(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        if (!validarSolicitudAsistente(request, response)) return;
+        String nombres = trim(request.getParameter("nombres"));
+        String apellidos = trim(request.getParameter("apellidos"));
+        String dni = trim(request.getParameter("dni"));
+        String telefono = trim(request.getParameter("telefono"));
+        String email = trim(request.getParameter("email"));
+        String fullName = (nombres + " " + apellidos).trim().replaceAll("\\s+", " ");
+        if (nombres.isEmpty() || apellidos.isEmpty() || fullName.length() > 100) {
+            responderJson(response, 400, "Ingresa nombres y apellidos válidos (máximo 100 caracteres)."); return;
+        }
+        if (!DNI_RGX.matcher(dni).matches()) { responderJson(response, 400, "El DNI debe tener 8 dígitos."); return; }
+        if (!TELEFONO_RGX.matcher(telefono).matches()) { responderJson(response, 400, "El teléfono debe tener 9 dígitos."); return; }
+        if (!email.isEmpty() && (email.length() > 100 || !EMAIL_RGX.matcher(email).matches())) {
+            responderJson(response, 400, "El correo ingresado no es válido."); return;
+        }
+        try (Connection con = new Conexion().conecta()) {
+            if (con == null) throw new SQLException("No hay conexión a la base de datos");
+            if (buscarIdPacientePorDni(con, dni) > 0) {
+                responderJson(response, HttpServletResponse.SC_CONFLICT, "Ese DNI ya tiene una cuenta. Inicia sesión para acceder a ella."); return;
+            }
+            Paciente paciente = new Paciente();
+            paciente.setNombre(fullName);
+            paciente.setTelefono(telefono);
+            String temporaryPassword = generarPasswordTemporal();
+            int id = new PacienteDAO(con).insertar(paciente, email.isEmpty() ? null : email, temporaryPassword, dni);
+            if (id <= 0) { responderJson(response, 500, "No se pudo crear la cuenta. Inténtalo nuevamente."); return; }
+            String reply = "Tu cuenta de paciente quedó creada. Usuario: tu DNI. Cambia la clave temporal después de iniciar sesión.";
+            response.setCharacterEncoding("UTF-8");
+            response.setContentType("application/json;charset=UTF-8");
+            response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+            response.getWriter().write("{\"ok\":true,\"reply\":\"" + jsonEscape(reply)
+                    + "\",\"temporaryPassword\":\"" + jsonEscape(temporaryPassword) + "\"}");
+        } catch (SQLException ex) {
+            if (esDuplicado(ex)) responderJson(response, HttpServletResponse.SC_CONFLICT, "El correo ya está asociado a otra cuenta. Revisa el dato o inicia sesión.");
+            else responderJson(response, 500, "No se pudo crear la cuenta por un error del servicio. Inténtalo más tarde.");
+        }
+    }
+
+    private void responderJson(HttpServletResponse response, int status, String mensaje) throws IOException {
+        response.setStatus(status);
+        response.setCharacterEncoding("UTF-8");
+        response.setContentType("application/json;charset=UTF-8");
+        response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+        response.getWriter().write("{\"ok\":false,\"reply\":\"" + jsonEscape(mensaje) + "\"}");
+    }
+
+    private String jsonEscape(String text) {
+        if (text == null) return "";
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            switch (ch) {
+                case '"' -> result.append("\\\"");
+                case '\\' -> result.append("\\\\");
+                case '\n' -> result.append("\\n");
+                case '\r' -> result.append("\\r");
+                case '\t' -> result.append("\\t");
+                default -> { if (ch < 0x20) result.append(String.format("\\u%04x", (int) ch)); else result.append(ch); }
+            }
+        }
+        return result.toString();
     }
 
     private boolean existeDoctorActivo(Connection con, int idPersonalMedico) throws SQLException {
@@ -286,5 +406,11 @@ public class PublicoServlet extends HttpServlet {
 
     private String trim(String s) {
         return s == null ? "" : s.trim();
+    }
+
+    private String generarPasswordTemporal() {
+        byte[] bytes = new byte[18];
+        RANDOM.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 }

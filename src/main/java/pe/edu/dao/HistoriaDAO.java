@@ -182,7 +182,7 @@ public class HistoriaDAO {
                      "JOIN Usuario u ON p.idUsuario = u.idUsuario " +
                      "LEFT JOIN AtencionMedica a ON c.idCita = a.idCita " +
                      "WHERE c.idPersonalMedico = ? " +
-                     "ORDER BY u.nombre, c.fecha DESC";
+                     "ORDER BY c.fecha DESC, c.hora DESC, u.nombre ASC";
 
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, idPersonalMedico);

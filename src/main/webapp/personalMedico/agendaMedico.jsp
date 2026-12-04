@@ -180,7 +180,6 @@
                                     </td>
                                     <td>
                                         <div class="fw-semibold"><%= c.getNombrePaciente() != null ? c.getNombrePaciente() : "-"%></div>
-                                        <small class="text-muted">Cita #<%= c.getIdCita()%></small>
                                     </td>
                                     <td>
                                         <span class="badge rounded-pill px-3 py-2" style="background:rgba(0,0,0,.06); color:<%= tipoColor %>;">
@@ -261,13 +260,7 @@
                                     }
                                 } else {
                                 %>
-                                <tr>
-                                    <td colspan="5" class="text-center py-5 text-muted">
-                                        <i class="bi bi-calendar-x fs-2 d-block mb-2"
-                                           style="color:rgba(13,31,60,.15);"></i>
-                                        No hay citas programadas en tu agenda.
-                                    </td>
-                                </tr>
+                                
                                 <% }%>
                             </tbody>
                         </table>
@@ -316,7 +309,7 @@
                 // Verificamos si la tabla existe en el HTML antes de llamar a DataTables
                 if (document.getElementById('tablaPacientesProgramados')) {
                     let table = new DataTable('#tablaPacientesProgramados', {
-                        language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'}
+                        language: window.CLINICA_DT_ES
                     });
                 }
             });

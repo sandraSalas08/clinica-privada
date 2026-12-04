@@ -1,0 +1,19 @@
+.admin-dashboard > .container { max-width: 1440px; }
+.admin-dashboard .dashboard-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(145px, 1fr));
+    gap: .6rem;
+    width: min(100%, 540px);
+}
+.admin-dashboard .dashboard-filters .form-control,
+.admin-dashboard .dashboard-filters .form-select { min-width: 0; }
+.admin-dashboard .card { min-width: 0; }
+.admin-dashboard .stat-num { overflow-wrap: anywhere; }
+.admin-dashboard #ultimaActualizacion { display: inline-block; padding-inline: 1rem; }
+.admin-dashboard .chart-fallback { max-height: 100%; overflow: auto; margin: 0; }
+.admin-dashboard .chart-fallback td { padding: .35rem .5rem; }
+@media (max-width: 575px) {
+    .admin-dashboard .dashboard-filters { width: 100%; }
+    .admin-dashboard .hero-admin { padding-block: 1.5rem; }
+    .admin-dashboard .card.p-4 { padding: 1rem !important; }
+}

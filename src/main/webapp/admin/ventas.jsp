@@ -58,7 +58,7 @@
                         <table id="tablaRecetas" class="table table-hover align-middle">
                             <thead>
                                 <tr>
-                                    <th>ID Receta</th>
+                                    <th class="d-none">ID interno</th>
                                     <th>Paciente</th>
                                     <th>Detalle</th>
                                     <th>Fecha</th>
@@ -72,7 +72,7 @@
                                         for (Map<String, Object> r : recetasPendientes) {
                                 %>
                                 <tr>
-                                    <td><span class="fw-semibold">#<%= r.get("idReceta") %></span></td>
+                                    <td class="d-none"><%= r.get("idReceta") %></td>
                                     <td><%= r.get("nombrePaciente") != null ? r.get("nombrePaciente") : "-" %></td>
                                     <td><small class="text-muted"><%= r.get("detalle") != null ? r.get("detalle") : "-" %></small></td>
                                     <td><small><%= r.get("fecha") != null ? r.get("fecha") : "-" %></small></td>
@@ -89,12 +89,7 @@
                                     }
                                 } else {
                                 %>
-                                <tr>
-                                    <td colspan="6" class="text-center py-5 text-muted">
-                                        <i class="bi bi-clipboard-check fs-2 d-block mb-2"></i>
-                                        No hay recetas pendientes.
-                                    </td>
-                                </tr>
+                                
                                 <% } %>
                             </tbody>
                         </table>
@@ -113,7 +108,7 @@
                         <table id="tablaVentas" class="table table-hover align-middle">
                             <thead>
                                 <tr>
-                                    <th>ID Venta</th>
+                                    <th class="d-none">ID interno</th>
                                     <th>Paciente</th>
                                     <th>Total (S/)</th>
                                     <th>M&#233;todo de Pago</th>
@@ -127,7 +122,7 @@
                                         for (Map<String, Object> v : listaVentas) {
                                 %>
                                 <tr>
-                                    <td><span class="fw-semibold">#<%= v.get("idVenta") %></span></td>
+                                    <td class="d-none"><%= v.get("idVenta") %></td>
                                     <td><%= v.get("nombrePaciente") != null ? v.get("nombrePaciente") : "-" %></td>
                                     <td>S/ <%= v.get("total") != null ? String.format("%.2f", Double.parseDouble(v.get("total").toString())) : "0.00" %></td>
                                     <td>
@@ -146,12 +141,7 @@
                                     }
                                 } else {
                                 %>
-                                <tr>
-                                    <td colspan="6" class="text-center py-5 text-muted">
-                                        <i class="bi bi-cart-x fs-2 d-block mb-2"></i>
-                                        No hay ventas registradas.
-                                    </td>
-                                </tr>
+                                
                                 <% } %>
                             </tbody>
                         </table>
@@ -259,23 +249,27 @@
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 new DataTable('#tablaRecetas', {
-                    language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'}
+                    language: window.CLINICA_DT_ES,
+                    columnDefs: [{targets: 0, visible: false, searchable: false}],
+                    order: [[3, 'desc'], [0, 'desc']]
                 });
                 new DataTable('#tablaVentas', {
-                    language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'}
+                    language: window.CLINICA_DT_ES,
+                    columnDefs: [{targets: 0, visible: false, searchable: false}],
+                    order: [[4, 'desc'], [0, 'desc']]
                 });
             });
 
             function abrirModalVenta(idReceta, idPaciente) {
                 document.getElementById('ventaIdReceta').value = idReceta;
                 document.getElementById('ventaIdPaciente').value = idPaciente;
-                document.getElementById('ventaRecetaInfo').textContent = '#' + idReceta;
+                document.getElementById('ventaRecetaInfo').textContent = 'seleccionada';
                 new bootstrap.Modal(document.getElementById('modalVenta')).show();
             }
 
             function abrirModalComprobante(idVenta) {
                 document.getElementById('compIdVenta').value = idVenta;
-                document.getElementById('compVentaInfo').textContent = '#' + idVenta;
+                document.getElementById('compVentaInfo').textContent = 'seleccionada';
                 new bootstrap.Modal(document.getElementById('modalComprobante')).show();
             }
 

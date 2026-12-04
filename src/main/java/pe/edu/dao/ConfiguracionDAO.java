@@ -27,7 +27,7 @@ public class ConfiguracionDAO {
                 mapa.put(rs.getString("clave"), rs.getString("valor"));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new IllegalStateException("No se pudo cargar la configuración", e);
         }
         return mapa;
     }
@@ -47,15 +47,28 @@ public class ConfiguracionDAO {
 
     public void actualizar(Map<String, String> valores) {
         String sql = "UPDATE configuracion SET valor = ? WHERE clave = ?";
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
-            for (Map.Entry<String, String> e : valores.entrySet()) {
-                ps.setString(1, e.getValue());
-                ps.setString(2, e.getKey());
-                ps.addBatch();
+        try {
+            boolean ownTransaction = con.getAutoCommit();
+            if (ownTransaction) con.setAutoCommit(false);
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                for (Map.Entry<String, String> e : valores.entrySet()) {
+                    ps.setString(1, e.getValue());
+                    ps.setString(2, e.getKey());
+                    ps.addBatch();
+                }
+                ps.executeBatch();
+                if (ownTransaction) con.commit();
+            } catch (java.sql.SQLException e) {
+                if (ownTransaction) {
+                    try { con.rollback(); }
+                    catch (java.sql.SQLException rollbackError) { e.addSuppressed(rollbackError); throw e; }
+                    con.setAutoCommit(true);
+                }
+                throw e;
             }
-            ps.executeBatch();
+            if (ownTransaction) con.setAutoCommit(true);
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new IllegalStateException("No se pudo guardar la configuración", e);
         }
     }
 }

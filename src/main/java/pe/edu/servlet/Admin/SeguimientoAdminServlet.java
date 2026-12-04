@@ -20,12 +20,21 @@ public class SeguimientoAdminServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+        if (!esAdministrador(req.getSession(false))) {
+            resp.sendRedirect(req.getContextPath() + "/accesoDenegado.jsp");
+            return;
+        }
         cargarVista(req, resp);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+
+        if (!esAdministrador(req.getSession(false))) {
+            resp.sendRedirect(req.getContextPath() + "/accesoDenegado.jsp");
+            return;
+        }
 
         String redirect = req.getContextPath() + "/admin/seguimiento";
 
@@ -36,7 +45,13 @@ public class SeguimientoAdminServlet extends HttpServlet {
 
             // Validar rango
             if (calificacion < 1 || calificacion > 20) {
-                resp.sendRedirect(redirect + "?msg=error");
+                req.setAttribute("formError", "La calificación debe estar entre 1 y 20.");
+                cargarVista(req, resp);
+                return;
+            }
+            if (observaciones == null || observaciones.isBlank()) {
+                req.setAttribute("formError", "Escribe las observaciones de la evaluación.");
+                cargarVista(req, resp);
                 return;
             }
 
@@ -46,7 +61,8 @@ public class SeguimientoAdminServlet extends HttpServlet {
                 // una evaluacion con un supervisor que no es el real.
                 int idDoctorSupervisor = new AsignacionDAO(con).obtenerIdSupervisorActivo(idPracticante);
                 if (idDoctorSupervisor == 0) {
-                    resp.sendRedirect(redirect + "?msg=sin_asignacion");
+                    req.setAttribute("formError", "Ese practicante no tiene un supervisor asignado. Regístralo primero en Asignaciones.");
+                    cargarVista(req, resp);
                     return;
                 }
                 boolean ok = new SeguimientoDAO(con)
@@ -56,8 +72,13 @@ public class SeguimientoAdminServlet extends HttpServlet {
 
         } catch (Exception e) {
             e.printStackTrace();
-            resp.sendRedirect(redirect + "?msg=error");
+            req.setAttribute("formError", "No se pudo registrar la evaluación. Revisa los datos e inténtalo de nuevo.");
+            cargarVista(req, resp);
         }
+    }
+
+    private boolean esAdministrador(HttpSession session) {
+        return session != null && "ADMIN".equals(session.getAttribute("rol"));
     }
 
     // ── helper ────────────────────────────────────────────────────────────

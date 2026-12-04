@@ -40,6 +40,9 @@
                             </div>
                         </div>
 
+                        <% if (request.getAttribute("editError") != null) { %>
+                        <div class="alert alert-danger" role="alert"><%= pe.edu.util.Html.escape((String) request.getAttribute("editError")) %></div>
+                        <% } %>
                         <%-- MENSAJES --%>
                         <% String msg = request.getParameter("msg"); %>
                         <% if ("error".equals(msg)) { %>
@@ -50,13 +53,13 @@
                         <% } else if ("dni_duplicado".equals(msg)) { %>
                         <div class="alert alert-warning alert-dismissible fade show rounded-3">
                             <i class="bi bi-exclamation-triangle me-2"></i>
-                            Ese DNI ya está registrado a nombre de: <strong><%= request.getParameter("dniOwner") %></strong>
+                            Ese DNI ya está registrado a nombre de: <strong><%= pe.edu.util.Html.escape(request.getParameter("dniOwner")) %></strong>
                             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                         </div>
                         <% } %>
 
                         <div class="card p-4">
-                            <form method="post" action="<%=request.getContextPath()%>/admin/gestionPacientes">
+                            <form data-edit-form method="post" action="<%=request.getContextPath()%>/admin/gestionPacientes">
 
                                 <input type="hidden" name="action" value="<%= editando ? "actualizar" : "insertar"%>">
                                 <% if (editando) {%>
@@ -71,12 +74,12 @@
                                     <div class="col-md-8">
                                         <label class="form-label fw-semibold small">Nombre completo *</label>
                                         <input class="form-control" name="nombre" placeholder="Ej: Pablo Pérez Gómez"
-                                               value="<%= editando ? p.getNombre() : ""%>" required>
+                                               value="<%= pe.edu.util.EditForm.value(request, "nombre", editando ? p.getNombre() : "")%>" required>
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label fw-semibold small">DNI *</label>
                                         <input class="form-control" name="dni" placeholder="12345678"
-                                               value="<%= editando ? p.getDni() : ""%>"
+                                               value="<%= pe.edu.util.EditForm.value(request, "dni", editando ? p.getDni() : "")%>"
                                                required maxlength="8" pattern="[0-9]{8}"
                                                title="El DNI debe tener 8 dígitos"
                                                oninput="this.value=this.value.replace(/[^0-9]/g,'')">
@@ -84,14 +87,14 @@
                                     <div class="col-md-6">
                                         <label class="form-label fw-semibold small">Fecha de nacimiento *</label>
                                         <input type="date" class="form-control" name="fechaNacimiento"
-                                               value="<%= editando ? p.getFechaNacimiento() : ""%>" required>
+                                               value="<%= pe.edu.util.EditForm.value(request, "fechaNacimiento", editando ? p.getFechaNacimiento() : "")%>" required>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label fw-semibold small">Sexo *</label>
                                         <select class="form-select" name="sexo" required>
                                             <option value="">-- Seleccionar --</option>
-                                            <option value="F" <%= editando && "F".equalsIgnoreCase(p.getSexo()) ? "selected" : ""%>>Femenino</option>
-                                            <option value="M" <%= editando && "M".equalsIgnoreCase(p.getSexo()) ? "selected" : ""%>>Masculino</option>
+                                            <option value="F" <%= editando && "F".equalsIgnoreCase(pe.edu.util.EditForm.value(request, "sexo", p.getSexo())) ? "selected" : ""%>>Femenino</option>
+                                            <option value="M" <%= editando && "M".equalsIgnoreCase(pe.edu.util.EditForm.value(request, "sexo", p.getSexo())) ? "selected" : ""%>>Masculino</option>
                                         </select>
                                     </div>
                                 </div>
@@ -103,17 +106,17 @@
                                     <div class="col-md-6">
                                         <label class="form-label fw-semibold small">Teléfono *</label>
                                         <input class="form-control" name="telefono" placeholder="987654321" maxlength="9" pattern="\d{9}" title="9 dígitos"
-                                               value="<%= editando ? p.getTelefono() : ""%>" required>
+                                               value="<%= pe.edu.util.EditForm.value(request, "telefono", editando ? p.getTelefono() : "")%>" required>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label fw-semibold small">Email *</label>
                                         <input type="email" class="form-control" name="email" placeholder="correo@gmail.com"
-                                               value="<%= editando ? p.getEmail() : ""%>" required>
+                                               value="<%= pe.edu.util.EditForm.value(request, "email", editando ? p.getEmail() : "")%>" required>
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label fw-semibold small">Dirección *</label>
                                         <input class="form-control" name="direccion" placeholder="Av. Los Olivos 123"
-                                               value="<%= editando ? p.getDireccion() : ""%>" required>
+                                               value="<%= pe.edu.util.EditForm.value(request, "direccion", editando ? p.getDireccion() : "")%>" required>
                                     </div>
                                 </div>
 
@@ -185,5 +188,5 @@
                 icon.classList.toggle('bi-eye-slash', !visible);
             }
         </script>
-    </body>
+    <script src="<%=request.getContextPath()%>/js/edit-form-guard.js?v=1"></script></body>
 </html>

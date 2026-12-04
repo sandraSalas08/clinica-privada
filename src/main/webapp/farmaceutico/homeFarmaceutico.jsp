@@ -20,7 +20,8 @@
             </div>
         </section>
 
-        <div class="container pb-5" style="padding-top:90px;">
+        <div class="container pb-5">
+<% if (Boolean.TRUE.equals(request.getAttribute("panelError"))) { %><div class="alert alert-danger" role="alert">No se pudieron cargar los datos del panel. Actualiza la página para volver a intentarlo.</div><% } %>
 
             <%-- STATS --%>
             <div class="row g-3 mb-5">
@@ -29,7 +30,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <p class="text-muted mb-1 small">Medicamentos activos</p>
-                                <div class="stat-num" style="color:var(--navy);">${totalMeds}</div>
+                                <div class="stat-num" style="color:var(--navy);">${empty totalMeds ? '—' : totalMeds}</div>
                                 <p class="text-muted small mb-0">En catálogo</p>
                             </div>
                             <span style="font-size:2.5rem;">💊</span>
@@ -41,7 +42,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <p class="text-muted mb-1 small">Stock bajo (&lt; 10 und.)</p>
-                                <div class="stat-num text-danger">${stockBajo}</div>
+                                <div class="stat-num text-danger">${empty stockBajo ? '—' : stockBajo}</div>
                                 <p class="text-muted small mb-0">Requieren reposición</p>
                             </div>
                             <span style="font-size:2.5rem;">⚠️</span>
@@ -53,7 +54,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <p class="text-muted mb-1 small">Recetas pendientes</p>
-                                <div class="stat-num" style="color:var(--gold);">${recetasPend}</div>
+                                <div class="stat-num" style="color:var(--gold);">${empty recetasPend ? '—' : recetasPend}</div>
                                 <p class="text-muted small mb-0">Por despachar</p>
                             </div>
                             <span style="font-size:2.5rem;">📋</span>
@@ -65,7 +66,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <p class="text-muted mb-1 small">Ventas de hoy</p>
-                                <div class="stat-num text-success">${ventasHoy}</div>
+                                <div class="stat-num text-success">${empty ventasHoy ? '—' : ventasHoy}</div>
                                 <p class="text-muted small mb-0">Despachadas</p>
                             </div>
                             <span style="font-size:2.5rem;">🛒</span>
@@ -75,18 +76,18 @@
             </div>
 
             <%-- ALERTAS STOCK BAJO --%>
-            <% if ((int)request.getAttribute("stockBajo") > 0) { %>
+            <% if (request.getAttribute("stockBajo") instanceof Number && ((Number)request.getAttribute("stockBajo")).intValue() > 0) { %>
             <div class="alert alert-warning d-flex align-items-center gap-2 mb-4">
                 <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-                <span>Hay <strong>${stockBajo}</strong> medicamentos con stock crítico (menos de 10 unidades). <a href="<%=request.getContextPath()%>/farmaceutico/medicamentos" class="alert-link">Ver medicamentos</a></span>
+                <span>Hay <strong>${empty stockBajo ? '—' : stockBajo}</strong> medicamentos con stock crítico (menos de 10 unidades). <a href="<%=request.getContextPath()%>/farmaceutico/medicamentos" class="alert-link">Ver medicamentos</a></span>
             </div>
             <% } %>
 
             <%-- ALERTA VENCIMIENTO PRÓXIMO --%>
-            <% if ((int)request.getAttribute("lotesPorVencer") > 0) { %>
+            <% if (request.getAttribute("lotesPorVencer") instanceof Number && ((Number)request.getAttribute("lotesPorVencer")).intValue() > 0) { %>
             <div class="alert alert-danger d-flex align-items-center gap-2 mb-4">
                 <i class="bi bi-hourglass-split fs-5"></i>
-                <span><strong>${lotesPorVencer}</strong> lote(s) vencen en los próximos 30 días. <a href="<%=request.getContextPath()%>/farmaceutico/medicamentos" class="alert-link">Revisar en Medicamentos → Lotes</a></span>
+                <span><strong>${empty lotesPorVencer ? '—' : lotesPorVencer}</strong> lote(s) vencidos o que vencen en los próximos 30 días. <a href="<%=request.getContextPath()%>/farmaceutico/medicamentos" class="alert-link">Revisar en Medicamentos → Lotes</a></span>
             </div>
             <% } %>
 
@@ -108,8 +109,8 @@
                         <p class="text-muted small">Despachar recetas médicas y registrar ventas</p>
                         <a href="<%=request.getContextPath()%>/farmaceutico/ventas" class="btn btn-gold mt-auto position-relative">
                             Despachar
-                            <% if ((int)request.getAttribute("recetasPend") > 0) { %>
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.65rem;">${recetasPend}</span>
+                            <% if (request.getAttribute("recetasPend") instanceof Number && ((Number)request.getAttribute("recetasPend")).intValue() > 0) { %>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.65rem;">${empty recetasPend ? '—' : recetasPend}</span>
                             <% } %>
                         </a>
                     </div>

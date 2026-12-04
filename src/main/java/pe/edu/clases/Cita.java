@@ -10,6 +10,7 @@ package pe.edu.clases;
  */
 public class Cita {
     private int idCita;
+    private int idConsulta;
     private int idPaciente;
     private int idPersonalMedico;
     private String nombreMedico;
@@ -58,6 +59,14 @@ public class Cita {
     }
     public int getIdCita() {
         return idCita;
+    }
+
+    public int getIdConsulta() {
+        return idConsulta;
+    }
+
+    public void setIdConsulta(int idConsulta) {
+        this.idConsulta = idConsulta;
     }
 
     public int getIdPaciente() {

@@ -126,12 +126,7 @@
                                     }
                                 } else {
                                 %>
-                                <tr>
-                                    <td colspan="11" class="text-center py-5 text-muted">
-                                        <i class="bi bi-receipt-cutoff fs-2 d-block mb-2"></i>
-                                        No hay comprobantes emitidos.
-                                    </td>
-                                </tr>
+                                
                                 <% } %>
                             </tbody>
                         </table>
@@ -150,7 +145,7 @@
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 new DataTable('#tablaComprobantes', {
-                    language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'},
+                    language: window.CLINICA_DT_ES,
                     order: [[8, 'desc']]
                 });
             });

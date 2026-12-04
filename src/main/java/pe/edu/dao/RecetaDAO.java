@@ -19,7 +19,10 @@ public class RecetaDAO {
         this.con = con;
     }
 
-    public int crearReceta(int idAtencion, int idPaciente) throws SQLException {
+    public int crearReceta(int idAtencion, int idPaciente, int idPersonalMedico) throws SQLException {
+        if (!perteneceAtencion(idAtencion, idPaciente, idPersonalMedico)) return 0;
+        // Conserva la firma existente del procedimiento. La propiedad se
+        // valida antes de invocarlo para no romper instalaciones actuales.
         String call = "{CALL sp_CrearRecetaTx(?,?,?,?)}";
         try (CallableStatement cs = con.prepareCall(call)) {
             cs.setInt(1, idAtencion);
@@ -32,7 +35,10 @@ public class RecetaDAO {
     }
 
     public boolean agregarDetalle(int idReceta, int idMedicamento,
-                                  int cantidad, String indicaciones) throws SQLException {
+                                  int cantidad, String indicaciones, int idPersonalMedico) throws SQLException {
+        if (idReceta <= 0 || idMedicamento <= 0 || cantidad <= 0
+                || indicaciones == null || indicaciones.length() > 1000
+                || !perteneceReceta(idReceta, idPersonalMedico)) return false;
         String call = "{CALL sp_AgregarDetalleReceta(?,?,?,?,?)}";
         try (CallableStatement cs = con.prepareCall(call)) {
             cs.setInt(1, idReceta);
@@ -42,6 +48,29 @@ public class RecetaDAO {
             cs.registerOutParameter(5, Types.VARCHAR);
             cs.execute();
             return "OK".equals(cs.getString(5));
+        }
+    }
+
+    private boolean perteneceAtencion(int idAtencion, int idPaciente, int idPersonalMedico)
+            throws SQLException {
+        String sql = "SELECT 1 FROM atencionmedica a JOIN cita c ON c.idCita = a.idCita "
+                   + "WHERE a.idAtencion = ? AND c.idPaciente = ? AND c.idPersonalMedico = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idAtencion);
+            ps.setInt(2, idPaciente);
+            ps.setInt(3, idPersonalMedico);
+            try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
+        }
+    }
+
+    private boolean perteneceReceta(int idReceta, int idPersonalMedico) throws SQLException {
+        String sql = "SELECT 1 FROM receta r JOIN atencionmedica a ON a.idAtencion = r.idAtencion "
+                   + "JOIN cita c ON c.idCita = a.idCita "
+                   + "WHERE r.idReceta = ? AND c.idPersonalMedico = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idReceta);
+            ps.setInt(2, idPersonalMedico);
+            try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
         }
     }
 

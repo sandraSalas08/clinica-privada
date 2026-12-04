@@ -6,14 +6,12 @@
 <%
     String rolStaff = (String) request.getAttribute("rolStaff");
     boolean esMedicoStaff = "MEDICO".equals(rolStaff) || "PRACTICANTE".equals(rolStaff);
-    String rolEtiqueta = switch (rolStaff) {
-        case "ADMIN" -> "Administrador";
-        case "MEDICO" -> "Doctor";
-        case "PRACTICANTE" -> "Practicante";
-        case "FARMACEUTICO" -> "Farmacéutico";
-        case "RECEPCIONISTA" -> "Recepcionista";
-        default -> rolStaff;
-    };
+    String rolEtiqueta = rolStaff;
+    if ("ADMIN".equals(rolStaff)) rolEtiqueta = "Administrador";
+    else if ("MEDICO".equals(rolStaff)) rolEtiqueta = "Doctor";
+    else if ("PRACTICANTE".equals(rolStaff)) rolEtiqueta = "Practicante";
+    else if ("FARMACEUTICO".equals(rolStaff)) rolEtiqueta = "Farmac\u00e9utico";
+    else if ("RECEPCIONISTA".equals(rolStaff)) rolEtiqueta = "Recepcionista";
 %>
 <div class="main-content">
 

@@ -48,6 +48,8 @@
                 border-radius: 50%;
                 flex-shrink: 0;
                 object-fit: cover;
+                background: var(--cream-dark);
+                border: 1px solid rgba(196,136,10,.55);
             }
             .tarjeta-medico-check {
                 display: none;
@@ -306,9 +308,6 @@
                                                     String dias = diasAtencion != null ? diasAtencion.get(m.getIdPersonalMedico()) : null;
                                                     String horarios = horariosMedico != null ? horariosMedico.get(m.getIdPersonalMedico()) : null;
                                                     String nombreMed = m.getNombre() != null ? m.getNombre() : "-";
-                                                    String avatarUrl = "https://ui-avatars.com/api/?name="
-                                                            + java.net.URLEncoder.encode(nombreMed, "UTF-8")
-                                                            + "&background=0d1f3c&color=fff&size=64&bold=true";
                                                     java.util.List<String> diasList = new java.util.ArrayList<>();
                                                     if (dias != null) {
                                                         for (String d : dias.split(",")) if (!d.isBlank()) diasList.add(nombresDiaCorto[Integer.parseInt(d)]);
@@ -328,7 +327,7 @@
                                                     <span class="badge rounded-pill" style="position:absolute; top:-8px; right:10px; background:#198754; font-size:.65rem;">Disponible hoy</span>
                                                     <% } %>
                                                     <div class="d-flex align-items-center gap-2">
-                                                        <img src="<%= avatarUrl %>" alt="" class="tarjeta-medico-avatar-img">
+                                                        <img src="<%= request.getContextPath() %>/assets/medico-placeholder.svg" alt="" class="tarjeta-medico-avatar-img" loading="lazy" decoding="async">
                                                         <div class="flex-grow-1" style="min-width:0;">
                                                             <div class="fw-semibold small text-truncate"><%= tipo %> <%= nombreMed %></div>
                                                             <div class="text-muted text-truncate" style="font-size:.75rem;"><%= esp %></div>
@@ -651,9 +650,44 @@
                     .catch(function () {});
             }
             document.getElementById('selectFecha').addEventListener('change', llenarHorasDisponibles);
+
+            // Recupera la selección sugerida por el asistente, pero deja el envío
+            // y la confirmación final al formulario transaccional existente.
+            (function cargarSeleccionAsistente() {
+                const stored = sessionStorage.getItem('assistantSuggestedSlot');
+                if (!stored) return;
+                sessionStorage.removeItem('assistantSuggestedSlot');
+                try {
+                    const slot = JSON.parse(stored);
+                    const selector = '.tarjeta-medico[data-id="' + CSS.escape(String(slot.id)) + '"]';
+                    const card = document.querySelector(selector);
+                    if (!card) return;
+                    seleccionarMedico(card);
+                    const selectFecha = document.getElementById('selectFecha');
+                    if (!Array.from(selectFecha.options).some(function (option) { return option.value === slot.date; })) {
+                        const option = document.createElement('option');
+                        option.value = slot.date;
+                        option.textContent = slot.date + ' (consultada en el asistente)';
+                        selectFecha.appendChild(option);
+                    }
+                    selectFecha.value = slot.date;
+                    llenarHorasDisponibles();
+                    const selectHora = document.getElementById('selectHora');
+                    if (!Array.from(selectHora.options).some(function (option) { return option.value === slot.time; })) {
+                        const option = document.createElement('option');
+                        option.value = slot.time;
+                        option.textContent = slot.time;
+                        selectHora.appendChild(option);
+                    }
+                    selectHora.value = slot.time;
+                    document.getElementById('formCita').scrollIntoView({behavior: 'smooth', block: 'start'});
+                } catch (error) {
+                    console.warn('No se pudo cargar la selección del asistente.', error);
+                }
+            })();
         </script>
         <button type="button" class="btn btn-outline-secondary rounded-pill px-3"
-                style="position:fixed; bottom:24px; right:24px; z-index:1050;"
+                style="position:fixed; bottom:24px; left:24px; z-index:1050;"
                 onclick="llenarCitaPrueba()" title="Solo para pruebas">
             <i class="bi bi-magic me-1"></i>Datos de prueba
         </button>

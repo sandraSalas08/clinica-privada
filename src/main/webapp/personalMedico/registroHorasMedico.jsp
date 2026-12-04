@@ -161,12 +161,7 @@
                                             }
                                         } else {
                                         %>
-                                        <tr>
-                                            <td colspan="7" class="text-center py-5 text-muted">
-                                                <i class="bi bi-clock fs-2 d-block mb-2"></i>
-                                                No hay registros de horas a&#250;n.
-                                            </td>
-                                        </tr>
+                                        
                                         <% } %>
                                     </tbody>
                                 </table>
@@ -188,7 +183,7 @@
             document.addEventListener('DOMContentLoaded', function () {
                 if (document.getElementById('tablaRegistroHoras')) {
                     new DataTable('#tablaRegistroHoras', {
-                        language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'},
+                        language: window.CLINICA_DT_ES,
                         order: [[1, 'desc']]
                     });
                 }

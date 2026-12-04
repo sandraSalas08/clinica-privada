@@ -81,7 +81,8 @@ public class MedicoServlet extends HttpServlet {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            getServletContext().log("Error al cargar el panel médico", e);
+            request.setAttribute("panelError", Boolean.TRUE);
         }
 
         request.getRequestDispatcher("/personalMedico/homePersonalMedico.jsp").forward(request, response);

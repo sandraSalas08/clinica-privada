@@ -69,7 +69,14 @@ public class SupervisarPracticanteServlet extends HttpServlet {
             String observaciones = request.getParameter("observaciones");
 
             if (calificacion < 1 || calificacion > 20) {
-                response.sendRedirect(redirect + "?msg=error");
+                request.setAttribute("formError", "La calificación debe estar entre 1 y 20.");
+                cargarVista(request, response, session);
+                return;
+            }
+
+            if (observaciones == null || observaciones.isBlank()) {
+                request.setAttribute("formError", "Escribe las observaciones de la evaluación.");
+                cargarVista(request, response, session);
                 return;
             }
 
@@ -81,7 +88,8 @@ public class SupervisarPracticanteServlet extends HttpServlet {
                 boolean asignado = new AsignacionDAO(con).listarPracticantesPorDoctor(idSupervisor).stream()
                         .anyMatch(p -> p.getIdPersonalMedico() == idPracticante);
                 if (!asignado) {
-                    response.sendRedirect(redirect + "?msg=error");
+                    request.setAttribute("formError", "El practicante seleccionado ya no está asignado a tu supervisión.");
+                    cargarVista(request, response, session);
                     return;
                 }
 
@@ -92,7 +100,8 @@ public class SupervisarPracticanteServlet extends HttpServlet {
 
         } catch (Exception e) {
             e.printStackTrace();
-            response.sendRedirect(redirect + "?msg=error");
+            request.setAttribute("formError", "No se pudo registrar la evaluación. Revisa los datos e inténtalo de nuevo.");
+            cargarVista(request, response, session);
         }
     }
 

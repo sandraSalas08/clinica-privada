@@ -128,12 +128,7 @@
                                     }
                                 } else {
                                 %>
-                                <tr>
-                                    <td colspan="6" class="text-center py-5 text-muted">
-                                        <i class="bi bi-capsule fs-2 d-block mb-2"></i>
-                                        No hay medicamentos registrados.
-                                    </td>
-                                </tr>
+                                
                                 <% } %>
                             </tbody>
                         </table>
@@ -257,7 +252,7 @@
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 new DataTable('#tablaMedicamentos', {
-                    language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'}
+                    language: window.CLINICA_DT_ES
                 });
             });
 
@@ -295,20 +290,6 @@
             }
 
             document.addEventListener('DOMContentLoaded', function () {
-                document.querySelectorAll('.btn-editar-med').forEach(function (btn) {
-                    btn.addEventListener('click', function () {
-                        var ds = this.dataset;
-                        document.getElementById('modalMedicamentoLabel').textContent = 'Editar Medicamento';
-                        document.getElementById('formAction').value = 'actualizar';
-                        document.getElementById('formIdMedicamento').value = ds.id;
-                        document.getElementById('formNombre').value = ds.nombre;
-                        document.getElementById('formDescripcion').value = ds.desc;
-                        document.getElementById('formPrecio').value = ds.precio;
-                        mostrarCamposLote(false);
-                        new bootstrap.Modal(document.getElementById('modalMedicamento')).show();
-                    });
-                });
-
                 document.querySelectorAll('.btn-ver-lotes').forEach(function (btn) {
                     btn.addEventListener('click', async function () {
                         var ds = this.dataset;
@@ -365,5 +346,5 @@
                 document.getElementById('loteFechaVencimiento').value = fecha.toISOString().split('T')[0];
             }
         </script>
-    </body>
+    <script src="<%=request.getContextPath()%>/js/medicamento-edicion.js?v=1"></script></body>
 </html>

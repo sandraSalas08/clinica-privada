@@ -42,12 +42,10 @@ public class TeleconsultaDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Cita c = new Cita();
-                    // idCita guarda idConsulta (PK de teleconsulta) para usarlo en actualizarEstado
-                    c.setIdCita        (rs.getInt   ("idConsulta"));
-                    // idPersonalMedico (no usado en este listado) se reutiliza para
-                    // guardar la idCita REAL, necesaria para linkear a atenderCita
-                    // con el mismo flujo completo que usa la agenda.
-                    c.setIdPersonalMedico(rs.getInt("citaReal"));
+                    // Mantener separados el ID de la cita y el ID de la teleconsulta:
+                    // la sala Jitsi usa la cita, mientras activarEstado usa idConsulta.
+                    c.setIdConsulta    (rs.getInt   ("idConsulta"));
+                    c.setIdCita        (rs.getInt   ("citaReal"));
                     c.setIdPaciente    (rs.getInt   ("idPaciente"));
                     c.setFecha         (rs.getString("fecha"));
                     c.setHora          (rs.getString("hora"));
@@ -75,12 +73,16 @@ public class TeleconsultaDAO {
         }
     }
     
-    public void actualizarEstado(int idConsulta, String estado) throws SQLException {
-        String sql = "UPDATE Teleconsulta SET estado = ? WHERE idConsulta = ?";
+    public boolean actualizarEstado(int idConsulta, int idPersonalMedico, String estado) throws SQLException {
+        if (idConsulta <= 0 || idPersonalMedico <= 0 || !"ACTIVA".equals(estado)) return false;
+        String sql = "UPDATE Teleconsulta t JOIN Cita c ON c.idCita = t.idCita "
+                   + "SET t.estado = ? WHERE t.idConsulta = ? AND c.idPersonalMedico = ? "
+                   + "AND UPPER(t.estado) NOT IN ('FINALIZADO','CANCELADA','CANCELADO')";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, estado);
             ps.setInt   (2, idConsulta);
-            ps.executeUpdate();
+            ps.setInt   (3, idPersonalMedico);
+            return ps.executeUpdate() == 1;
         }
     }
 

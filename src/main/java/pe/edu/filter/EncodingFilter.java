@@ -36,6 +36,22 @@ public class EncodingFilter implements Filter {
             request.setCharacterEncoding(encoding);
         }
         response.setCharacterEncoding(encoding);
+        if (response instanceof jakarta.servlet.http.HttpServletResponse http) {
+            http.setHeader("X-Content-Type-Options", "nosniff");
+            http.setHeader("X-Frame-Options", "DENY");
+            http.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+            http.setHeader("Content-Security-Policy",
+                    "default-src 'self'; "
+                    + "script-src 'self' 'unsafe-inline' https://cdn.datatables.net https://cdn.jsdelivr.net https://code.jquery.com; "
+                    + "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.datatables.net https://fonts.googleapis.com; "
+                    + "img-src 'self' data:; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; "
+                    + "connect-src 'self'; "
+                    + "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
+            http.setHeader("X-Permitted-Cross-Domain-Policies", "none");
+            if (request.isSecure()) {
+                http.setHeader("Strict-Transport-Security", "max-age=31536000");
+            }
+        }
         chain.doFilter(request, response);
     }
  

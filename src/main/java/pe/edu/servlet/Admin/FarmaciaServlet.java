@@ -33,6 +33,11 @@ public class FarmaciaServlet extends HttpServlet {
             return;
         }
 
+        if ("editar".equals(request.getParameter("action"))) {
+            pe.edu.util.MedicamentoEdicion.cargar(request, response);
+            return;
+        }
+
         if ("lotes".equals(request.getParameter("action"))) {
             listarLotesJson(request, response);
             return;
@@ -117,6 +122,10 @@ public class FarmaciaServlet extends HttpServlet {
         }
 
         String action = request.getParameter("action");
+        if ("actualizar".equals(action)) {
+            pe.edu.util.MedicamentoEdicion.guardar(request, response);
+            return;
+        }
 
         try (Connection con = new Conexion().conecta()) {
             MedicamentoDAO dao = new MedicamentoDAO(con);
@@ -133,15 +142,6 @@ public class FarmaciaServlet extends HttpServlet {
                     Double.parseDouble(request.getParameter("precio")),
                     Integer.parseInt(request.getParameter("stock")),
                     request.getParameter("fechaVencimiento")
-                );
-            }
-
-            else if ("actualizar".equals(action)) {
-                dao.actualizar(
-                    Integer.parseInt(request.getParameter("idMedicamento")),
-                    request.getParameter("nombre"),
-                    request.getParameter("descripcion"),
-                    Double.parseDouble(request.getParameter("precio"))
                 );
             }
 

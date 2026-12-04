@@ -3,8 +3,8 @@
     String uriEnf = request.getRequestURI();
     String ctxEnf = request.getContextPath();
 %>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/sidebarCompact.css?v=2">
-<script src="${pageContext.request.contextPath}/js/sidebarToggle.js?v=2"></script>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/sidebarCompact.css?v=4">
+<script src="${pageContext.request.contextPath}/js/sidebarToggle.js?v=4"></script>
 <div class="sidebar">
     <div class="sidebar-header">
         <button onclick="toggleSidebar()" class="sidebar-toggle-btn mb-2" title="Fijar/ocultar menú">
@@ -15,7 +15,7 @@
         </div>
         <h4 style="color:#c4880a;font-size:1.2rem;margin-bottom:4px;">Clínica UPN</h4>
         <small class="badge bg-secondary rounded-pill">ENFERMERÍA</small>
-        <div class="small mt-1 opacity-75"><%= nombreEnf != null ? nombreEnf : "" %></div>
+        <div class="small mt-1 opacity-75">${sessionScope.nombreUsuario}</div>
     </div>
 
     <div class="sidebar-section-label"><span class="link-text">Principal</span></div>
@@ -25,10 +25,7 @@
 
     <div class="sidebar-section-label"><span class="link-text">Enfermería</span></div>
     <a href="<%=ctxEnf%>/enfermero/triaje" class="<%= uriEnf.contains("/enfermero/triaje") || uriEnf.contains("/enfermero/atender") ? "active" : "" %>">
-        <i class="bi bi-clipboard2-pulse me-2"></i><span class="link-text">Agenda / Triaje (Hoy)</span>
-    </a>
-    <a href="<%=ctxEnf%>/enfermero/agendaFecha" class="<%= uriEnf.contains("/enfermero/agendaFecha") ? "active" : "" %>">
-        <i class="bi bi-calendar3 me-2"></i><span class="link-text">Agenda por Fecha</span>
+        <i class="bi bi-clipboard2-pulse me-2"></i><span class="link-text">Agenda / Triaje</span>
     </a>
     <a href="<%=ctxEnf%>/enfermero/historial" class="<%= uriEnf.contains("/enfermero/historial") ? "active" : "" %>">
         <i class="bi bi-graph-up me-2"></i><span class="link-text">Historial de Pacientes</span>
@@ -42,3 +39,5 @@
         <i class="bi bi-box-arrow-right me-2"></i><span class="link-text">Cerrar Sesión</span>
     </a>
 </div>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/asistente.css?v=6">
+<%@ include file="../asistente.jsp" %>

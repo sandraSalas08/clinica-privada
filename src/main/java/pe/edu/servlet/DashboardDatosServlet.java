@@ -53,8 +53,8 @@ public class DashboardDatosServlet extends HttpServlet {
                 if (i > 0) json.append(",");
                 json.append("{");
                 json.append("\"hora\":\"").append(esc(c.getHora())).append("\",");
-                json.append("\"paciente\":\"").append(esc(Html.escape(c.getNombrePaciente()))).append("\",");
-                json.append("\"medico\":\"").append(esc(Html.escape(c.getNombreMedico()))).append("\",");
+                json.append("\"paciente\":\"").append(esc(c.getNombrePaciente())).append("\",");
+                json.append("\"medico\":\"").append(esc(c.getNombreMedico())).append("\",");
                 json.append("\"estado\":\"").append(esc(c.getEstado())).append("\"");
                 json.append("}");
             }

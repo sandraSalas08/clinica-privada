@@ -40,6 +40,7 @@ public class PerfilPacienteServlet extends HttpServlet {
 
             Paciente p = new PacienteDAO(con).buscarPorId(idPaciente);
 
+            if (p == null) { response.sendError(404, "El paciente no existe."); return; }
             if (p != null) {
                 String nombre  = p.getNombre() != null ? p.getNombre() : "";
                 String inicial = nombre.isEmpty() ? "?"
@@ -61,6 +62,10 @@ public class PerfilPacienteServlet extends HttpServlet {
                 request.setAttribute("alergias",         nvl(p.getAlergias()));
             }
 
+            if ("editar".equals(request.getParameter("action"))) {
+                request.getRequestDispatcher("/paciente/editarPerfil.jsp").forward(request, response);
+                return;
+            }
             // Obtener las ultimas 5 atenciones medicas del paciente
             List<Map<String, String>> ultimasAtenciones = new ArrayList<>();
             String sqlAtenciones = "SELECT a.diagnostico, a.tratamiento, a.observaciones, a.fecha, "
@@ -88,7 +93,9 @@ public class PerfilPacienteServlet extends HttpServlet {
             request.setAttribute("ultimasAtenciones", ultimasAtenciones);
 
         } catch (Exception e) {
-            e.printStackTrace();
+            log("No se pudo cargar el perfil", e);
+            response.sendError(503, "No se pudo cargar el perfil. Intenta nuevamente.");
+            return;
         }
 
         String action = request.getParameter("action");
@@ -151,12 +158,25 @@ public class PerfilPacienteServlet extends HttpServlet {
                 try {
                     fechaNacimiento = Date.valueOf(fechaStr); // yyyy-MM-dd
                 } catch (IllegalArgumentException ex) {
-                    fechaNacimiento = toSqlDate(actual.getFechaNacimiento());
+                    throw new IllegalArgumentException("Fecha inválida", ex);
                 }
             } else {
                 fechaNacimiento = toSqlDate(actual.getFechaNacimiento());
             }
 
+            // 6b. Datos médicos básicos (peso, talla, tipo de sangre, alergias):
+            // van aparte, no forman parte de sp_ActualizarPaciente.
+            Double peso = request.getParameter("peso") == null ? actual.getPeso() : parseDoubleOrNull(request.getParameter("peso"));
+            Double talla = request.getParameter("talla") == null ? actual.getTalla() : parseDoubleOrNull(request.getParameter("talla"));
+            String tipoSangre = pe.edu.util.EditForm.parameter(request, "tipoSangre", actual.getTipoSangre());
+            String alergias = pe.edu.util.EditForm.parameter(request, "alergias", actual.getAlergias());
+
+
+            if (nombre == null || nombre.isBlank() || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")
+                    || !dni.matches("\\d{8}") || (peso != null && (!Double.isFinite(peso) || peso < 0 || peso > 400))
+                    || (talla != null && (!Double.isFinite(talla) || talla < 0 || talla > 250))) {
+                doGet(pe.edu.util.EditForm.retry(request, null, "Revisa los datos ingresados."), response); return;
+            }
             // 5. Construir objeto Paciente con datos nuevos
             Paciente p = new Paciente();
             p.setIdPaciente     (actual.getIdPaciente());
@@ -169,13 +189,9 @@ public class PerfilPacienteServlet extends HttpServlet {
 
             // 6. Llamar a sp_ActualizarPaciente (11 parámetros)
             boolean ok = dao.actualizar(p, email, password, dni);
-
-            // 6b. Datos médicos básicos (peso, talla, tipo de sangre, alergias):
-            // van aparte, no forman parte de sp_ActualizarPaciente.
-            Double peso = parseDoubleOrNull(request.getParameter("peso"));
-            Double talla = parseDoubleOrNull(request.getParameter("talla"));
-            String tipoSangre = request.getParameter("tipoSangre");
-            String alergias = request.getParameter("alergias");
+            if (!ok) {
+                doGet(pe.edu.util.EditForm.retry(request, null, "No se pudo guardar. Revisa correo y DNI."), response); return;
+            }
             dao.actualizarDatosMedicos(idPaciente, peso, talla, tipoSangre, alergias);
 
             // 7. Actualizar datos en sesión si todo fue bien
@@ -193,7 +209,7 @@ public class PerfilPacienteServlet extends HttpServlet {
 
         } catch (Exception e) {
             e.printStackTrace();
-            response.sendRedirect(request.getContextPath() + "/paciente/perfil?msg=error");
+            doGet(pe.edu.util.EditForm.retry(request, null, "No se pudo completar el guardado. Revisa los datos e intenta nuevamente."), response);
         }
     }
 
@@ -228,7 +244,7 @@ public class PerfilPacienteServlet extends HttpServlet {
         try {
             return Double.valueOf(s.trim());
         } catch (NumberFormatException e) {
-            return null;
+            throw new IllegalArgumentException("Medida inválida", e);
         }
     }
 

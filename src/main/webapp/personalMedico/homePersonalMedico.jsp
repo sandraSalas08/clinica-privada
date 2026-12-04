@@ -28,6 +28,7 @@
             </section>
 
             <div class="container pb-5">
+<% if (Boolean.TRUE.equals(request.getAttribute("panelError"))) { %><div class="alert alert-danger" role="alert">No se pudieron cargar los datos del panel. Actualiza la página para volver a intentarlo.</div><% } %>
 
                 <%-- ACCESOS RÁPIDOS --%>
                 <div class="row g-3 mb-5">
@@ -158,7 +159,6 @@
                                     </td>
                                     <td>
                                         <div class="fw-semibold"><%= c.getNombrePaciente() != null ? c.getNombrePaciente() : "-"%></div>
-                                        <small class="text-muted">Cita #<%= c.getIdCita()%></small>
                                     </td>
                                     <td>
                                         <span class="badge rounded-pill px-3 py-2 badge-pendiente">
@@ -202,7 +202,7 @@
                 // Verificamos si la tabla existe en el HTML antes de llamar a DataTables
                 if (document.getElementById('tablaConsultasHoy')) {
                     let table = new DataTable('#tablaConsultasHoy', {
-                        language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'}
+                        language: window.CLINICA_DT_ES
                     });
                 }
             });

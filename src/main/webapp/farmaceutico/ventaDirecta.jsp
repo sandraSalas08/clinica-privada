@@ -416,7 +416,7 @@
 
             function abrirModalComprobante(idVenta) {
                 document.getElementById('compIdVenta').value = idVenta;
-                document.getElementById('compVentaInfo').textContent = '#' + idVenta;
+                document.getElementById('compVentaInfo').textContent = 'seleccionada';
                 new bootstrap.Modal(document.getElementById('modalComprobante')).show();
             }
 
@@ -499,13 +499,24 @@
                         document.getElementById('formVentaDirecta').style.display = 'none';
                         return;
                     }
-                    var iniciales = d.nombre.trim().split(/\s+/).slice(0, 2).map(function (p) { return p[0]; }).join('').toUpperCase();
-                    caja.innerHTML = '<div class="vd-tarjeta-paciente vd-anim">'
-                            + '<div class="vd-avatar-paciente">' + iniciales + '</div>'
-                            + '<div><i class="bi bi-check-circle-fill text-success me-1"></i><strong>' + d.nombre + '</strong></div>'
-                            + '</div>';
+                    var nombrePaciente = String(d.nombre ?? '');
+                    var iniciales = nombrePaciente.trim().split(/\s+/).slice(0, 2).map(function (p) { return p[0]; }).join('').toUpperCase();
+                    caja.replaceChildren();
+                    var tarjeta = document.createElement('div');
+                    tarjeta.className = 'vd-tarjeta-paciente vd-anim';
+                    var avatar = document.createElement('div');
+                    avatar.className = 'vd-avatar-paciente';
+                    avatar.textContent = iniciales;
+                    var datosPaciente = document.createElement('div');
+                    var icono = document.createElement('i');
+                    icono.className = 'bi bi-check-circle-fill text-success me-1';
+                    var nombre = document.createElement('strong');
+                    nombre.textContent = nombrePaciente;
+                    datosPaciente.append(icono, nombre);
+                    tarjeta.append(avatar, datosPaciente);
+                    caja.appendChild(tarjeta);
                     document.getElementById('vdIdPaciente').value = d.idPaciente;
-                    document.getElementById('vdNombrePaciente').textContent = d.nombre;
+                    document.getElementById('vdNombrePaciente').textContent = nombrePaciente;
                     var form = document.getElementById('formVentaDirecta');
                     form.style.display = 'block';
                     form.classList.remove('vd-anim');

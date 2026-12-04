@@ -1,6 +1,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="java.util.List"%>
 <%@page import="java.util.Map"%>
+<%@page import="pe.edu.util.Html"%>
 
 <%@ include file="/paciente/security.jsp" %>
 
@@ -102,17 +103,17 @@
                                             boolean programada = "PROGRAMADA".equalsIgnoreCase(estado);
                                 %>
                                 <tr>
-                                    <td><div class="fw-semibold"><%= nombreMed != null ? nombreMed : "-"%></div></td>
-                                    <td><%= fecha != null ? fecha : "-"%></td>
-                                    <td><%= hora != null ? hora : "-"%></td>
-                                    <td><span class="badge rounded-pill px-3 py-2 <%= statusClass%>"><%= estado != null ? estado : "-"%></span></td>
+                                    <td><div class="fw-semibold"><%= Html.escape(nombreMed != null ? nombreMed : "-")%></div></td>
+                                    <td><%= Html.escape(fecha != null ? fecha : "-")%></td>
+                                    <td><%= Html.escape(hora != null ? hora : "-")%></td>
+                                    <td><span class="badge rounded-pill px-3 py-2 <%= statusClass%>"><%= Html.escape(estado != null ? estado : "-")%></span></td>
                                     <td class="text-end">
                                         <% if ("FINALIZADO".equalsIgnoreCase(estado)) { %>
                                         <span class="text-muted small"><i class="bi bi-check-circle me-1"></i>Finalizada</span>
                                         <% } else if (programada) { %>
                                         <span class="text-muted small"><i class="bi bi-hourglass-split me-1"></i>Esperando que el médico la active</span>
                                         <% } else { %>
-                                        <a href="<%= link%>" target="_blank" class="btn btn-gold btn-sm px-3 rounded-pill">
+                                        <a href="<%= link%>" target="_blank" rel="noopener noreferrer" title="Abrir videollamada en una nueva pestaña" class="btn btn-gold btn-sm px-3 rounded-pill">
                                             <i class="bi bi-box-arrow-up-right me-1"></i>Unirme
                                         </a>
                                         <% } %>
@@ -122,12 +123,7 @@
                                     }
                                 } else {
                                 %>
-                                <tr>
-                                    <td colspan="5" class="text-center py-5 text-muted">
-                                        <i class="bi bi-camera-video-off fs-2 d-block mb-2"></i>
-                                        Sin teleconsultas programadas.
-                                    </td>
-                                </tr>
+                                
                                 <% }%>
                             </tbody>
                         </table>
@@ -182,8 +178,8 @@
             document.addEventListener('DOMContentLoaded', function () {
                 if (document.getElementById('tablaMisTeleconsultas')) {
                     new DataTable('#tablaMisTeleconsultas', {
-                        language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'},
-                        order: [[2, 'desc'], [3, 'desc']]
+                        language: window.CLINICA_DT_ES,
+                        order: [[1, 'desc'], [2, 'desc']]
                     });
                 }
             });

@@ -16,3 +16,18 @@
     background: rgba(108,117,125,.15)!important;
     color: #3d4349 !important;
 }
+
+.tele-actions .btn {
+    min-height: 38px;
+}
+
+.tele-actions .btn:focus-visible {
+    outline: 3px solid rgba(196,136,10,.55);
+    outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .tele-actions {
+        justify-content: flex-start !important;
+    }
+}

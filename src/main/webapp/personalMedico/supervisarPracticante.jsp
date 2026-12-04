@@ -2,6 +2,7 @@
 <%@page import="pe.edu.clases.PersonalMedico"%>
 <%@page import="java.util.List"%>
 <%@page import="java.util.Map"%>
+<%@page import="pe.edu.util.Html"%>
 
 <%@ include file="/personalMedico/security.jsp" %>
 
@@ -43,6 +44,15 @@
                 </div>
                 <% } %>
 
+                <% String formError = (String) request.getAttribute("formError");
+                   boolean conservarFormulario = formError != null;
+                   String idPracticanteEnviado = request.getParameter("idPracticante");
+                   String calificacionEnviada = request.getParameter("calificacion");
+                   String observacionesEnviadas = request.getParameter("observaciones");
+                   if (formError != null) { %>
+                <div class="alert alert-warning" role="alert"><i class="bi bi-exclamation-circle me-2"></i><%= Html.escape(formError) %></div>
+                <% } %>
+
                 <div class="row g-4">
 
                     <%-- FORMULARIO --%>
@@ -63,14 +73,14 @@
                                 No tienes practicantes asignados a tu supervisión.
                             </div>
                             <% } else {%>
-                            <form action="<%=request.getContextPath()%>/personalMedico/supervisarPracticante" method="post">
+                            <form action="<%=request.getContextPath()%>/personalMedico/supervisarPracticante" method="post" data-edit-form>
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold small">Practicante</label>
                                     <select name="idPracticante" class="form-select" required>
                                         <option value="">-- Seleccionar --</option>
                                         <% for (PersonalMedico p : practicantes) {%>
-                                        <option value="<%= p.getIdPersonalMedico()%>">
-                                            <%= p.getNombre() != null ? p.getNombre() : "-"%> (<%= p.getEspecialidad() != null ? p.getEspecialidad() : "General"%>)
+                                        <option value="<%= p.getIdPersonalMedico()%>" <%= conservarFormulario && String.valueOf(p.getIdPersonalMedico()).equals(idPracticanteEnviado) ? "selected" : "" %>>
+                                            <%= Html.escape(p.getNombre() != null ? p.getNombre() : "-")%> (<%= Html.escape(p.getEspecialidad() != null ? p.getEspecialidad() : "General")%>)
                                         </option>
                                         <% } %>
                                     </select>
@@ -78,13 +88,13 @@
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold small">Calificación (1–20)</label>
                                     <input type="number" name="calificacion" class="form-control"
-                                           min="1" max="20" placeholder="Ej: 17" required>
+                                           min="1" max="20" placeholder="Ej: 17" required value="<%= conservarFormulario ? Html.escape(calificacionEnviada) : "" %>">
                                     <div class="form-text text-muted">Escala vigesimal</div>
                                 </div>
                                 <div class="mb-4">
                                     <label class="form-label fw-semibold small">Observaciones</label>
                                     <textarea name="observaciones" class="form-control" rows="5"
-                                              placeholder="Describe el desempeño del practicante..." required></textarea>
+                                              placeholder="Describe el desempeño del practicante..." required><%= conservarFormulario ? Html.escape(observacionesEnviadas) : "" %></textarea>
                                 </div>
                                 <button type="submit" class="btn btn-gold w-100">
                                     <i class="bi bi-check2-circle me-1"></i>Registrar
@@ -124,10 +134,10 @@
                                                 String color = cal >= 16 ? "#198754" : cal >= 11 ? "#c4880a" : "#dc3545";
                                         %>
                                         <tr>
-                                            <td class="fw-semibold"><%= s.get("nombrePracticante")%></td>
+                                            <td class="fw-semibold"><%= Html.escape(s.get("nombrePracticante") != null ? s.get("nombrePracticante").toString() : "")%></td>
                                             <td>
                                                 <span class="badge bg-light text-dark px-3 rounded-pill">
-                                                    <%= s.get("especialidadPracticante")%>
+                                                    <%= Html.escape(s.get("especialidadPracticante") != null ? s.get("especialidadPracticante").toString() : "")%>
                                                 </span>
                                             </td>
                                             <td>
@@ -138,8 +148,8 @@
                                             <td><small class="text-muted"><%= s.get("fecha")%></small></td>
                                             <td>
                                                 <small class="text-muted" style="max-width:220px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
-                                                       title="<%= s.get("observaciones")%>">
-                                                    <%= s.get("observaciones")%>
+                                                       title="<%= Html.escape(s.get("observaciones") != null ? s.get("observaciones").toString() : "")%>">
+                                                    <%= Html.escape(s.get("observaciones") != null ? s.get("observaciones").toString() : "")%>
                                                 </small>
                                             </td>
                                         </tr>
@@ -170,11 +180,13 @@
         </button>
         <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
         <script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
+        <script src="<%=request.getContextPath()%>/js/edit-form-guard.js"></script>
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 if (document.getElementById('tablaSupervisiones')) {
                     new DataTable('#tablaSupervisiones', {
-                        language: {url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json'}
+                        language: window.CLINICA_DT_ES,
+                        order: [[3, 'desc']]
                     });
                 }
             });

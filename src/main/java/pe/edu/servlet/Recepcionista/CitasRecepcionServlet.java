@@ -2,6 +2,7 @@ package pe.edu.servlet.Recepcionista;
 
 import java.io.IOException;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 import jakarta.servlet.ServletException;
@@ -130,7 +131,7 @@ public class CitasRecepcionServlet extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/recepcionista/citas?msg=error");
                 return;
             }
-            if (metodoPago == null || metodoPago.isBlank()) {
+            if (metodoPago == null || !java.util.Set.of("Efectivo", "Tarjeta", "Yape/Plin").contains(metodoPago)) {
                 response.sendRedirect(request.getContextPath() + "/recepcionista/citas?msg=sinMetodoPago");
                 return;
             }
@@ -141,6 +142,10 @@ public class CitasRecepcionServlet extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/recepcionista/citas?msg=ocupado");
                 return;
             }
+
+            if (con == null) throw new SQLException("No hay conexión a la base de datos");
+            con.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+            con.setAutoCommit(false);
 
             Cita c = new Cita();
             c.setIdPaciente(idPaciente);
@@ -163,15 +168,24 @@ public class CitasRecepcionServlet extends HttpServlet {
                 // el pago de una vez — antes siempre quedaba "Efectivo
                 // pendiente" sin importar como pagara realmente, y habia que
                 // ir a cobrarlo aparte despues en la tabla de abajo.
-                citaDao.confirmarPago(idCita, metodoPago);
+                if (!citaDao.confirmarPago(idCita, metodoPago)) {
+                    con.rollback();
+                    response.sendRedirect(request.getContextPath() + "/recepcionista/citas?msg=error");
+                    return;
+                }
+                con.commit();
                 response.sendRedirect(request.getContextPath() + "/recepcionista/citas?msg=ok");
             } else if (resultadoAgendar != null && resultadoAgendar.contains("bloqueado")) {
+                con.rollback();
                 response.sendRedirect(request.getContextPath() + "/recepcionista/citas?msg=bloqueado");
             } else if (resultadoAgendar != null && resultadoAgendar.contains("disponibilidad")) {
+                con.rollback();
                 response.sendRedirect(request.getContextPath() + "/recepcionista/citas?msg=fueraHorario");
             } else if (resultadoAgendar != null && resultadoAgendar.contains("ocupado")) {
+                con.rollback();
                 response.sendRedirect(request.getContextPath() + "/recepcionista/citas?msg=ocupado");
             } else {
+                con.rollback();
                 response.sendRedirect(request.getContextPath() + "/recepcionista/citas?msg=error");
             }
 
